@@ -22,10 +22,10 @@ Bu, uzak bir sistemi yönetmenin, yerel sistemi çalıştırmak kadar kusursuz h
 
 ## Changelog
 
-### Version 2.1
+### Sürüm 2.1
 
-* Speech coming from the remote system now follows the speech mode of NVDA on the client. For example, when speech is off on the client, the remote system no longer speaks. In on-demand mode, remote speech is only spoken while the remote session has focus. With the new client option "Incoming speech follows local speech mode", you can make on-demand mode silent, or restore the previous behavior.
-* Updated translations.
+* Uzak sistemden gelen konuşma artık istemcideki NVDA'nın konuşma modunu takip ediyor. Örneğin, istemcide konuşma kapalı olduğunda, uzak sistem artık konuşmaz. İsteğe bağlı modda, uzak konuşma yalnızca uzak oturum odaklanmışken söylenir. Yeni istemci seçeneği "Gelen konuşma yerel konuşma modunu takip eder" ile isteğe bağlı modu sessiz hale getirebilir veya önceki davranışı geri yükleyebilirsiniz.
+* Güncellenmiş çeviriler.
 
 ### Sürüm 2.0.5
 
@@ -215,27 +215,27 @@ Varsayılan 10'dur.
 
 Kaydırma yalnızca yerel sentezleyici perde komutlarını desteklediğinde uygulanır; Perde desteği olmayan sentezleyiciler etkilenmez.
 
-### Incoming Speech Follows Local Speech Mode
+### Gelen Konuşma Yerel Konuşma Modunu Takip Eder
 
-This client option controls whether speech coming from the remote system follows the speech mode of NVDA on the client.
-You can choose between:
+Bu istemci seçeneği, uzak sistemden gelen konuşmanın istemcideki NVDA'nın konuşma modunu takip edip etmeyeceğini kontrol eder.
+Şunlar arasından seçim yapabilirsiniz:
 
-* No: remote speech is spoken in every speech mode on the client.
-* Yes, on-demand speaks while remote session has focus (default)
-* Yes, on-demand is silent
+* Hayır: Uzaktan konuşma, istemcideki her konuşma modunda seslendirilir.
+* Evet, İsteğe bağlı konuşma, uzak oturum odaklanmışken gerçekleşir (varsayılan).
+* Evet, isteğe bağlı sessizdir
 
-When remote speech follows the speech mode on the client, the speech modes work as follows:
+Uzaktan konuşma, istemcideki konuşma modunu takip ettiğinde, konuşma modları şu şekilde çalışır:
 
-* Talk: remote speech is spoken.
-* On-demand: depending on the chosen option, remote speech is only spoken while the remote session has focus, or not at all.
-* Beeps: NVDA beeps instead of speaking remote speech.
-* Off: remote speech is not spoken.
+* Konuşma: Uzaktan yapılan konuşma sesli olarak gerçekleştirilir.
+* İsteğe bağlı: Seçilen seçeneğe bağlı olarak, uzaktan konuşma yalnızca uzaktan oturum odaklanmışken yapılır veya hiç yapılmaz.
+* Bip sesleri: NVDA, uzaktan sesli komut vermek yerine bip sesi çıkarır.
+* Kapalı: Uzaktan konuşma yapılmaz.
 
-Tones and sounds from the remote system play in every speech mode.
+Uzak sisteminden gelen tonlar ve sesler her konuşma modunda çalınır.
 
-The speech mode of NVDA on the server applies as well.
-Remote speech is only spoken when both speech modes allow it.
-For example, when speech is set to on-demand on the server and to talk on the client, the remote system only speaks on demand.
+Sunucudaki NVDA'nın konuşma modu da aynı şekilde geçerlidir.
+Uzaktan konuşma, yalnızca her iki konuşma modu da izin verdiğinde gerçekleştirilir.
+Örneğin, sunucuda konuşma isteğe bağlı olarak, istemcide ise konuşma olarak ayarlandığında, uzak sistem yalnızca talep üzerine konuşur.
 
 ### Open diagnostics report
 

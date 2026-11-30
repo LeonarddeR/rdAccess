@@ -22,10 +22,10 @@
 
 ## Журнал изменений
 
-### Version 2.1
+### Версия 2.1
 
-* Speech coming from the remote system now follows the speech mode of NVDA on the client. For example, when speech is off on the client, the remote system no longer speaks. In on-demand mode, remote speech is only spoken while the remote session has focus. With the new client option "Incoming speech follows local speech mode", you can make on-demand mode silent, or restore the previous behavior.
-* Updated translations.
+* Теперь речь, поступающая с удалённой системы, следует за режимом речи NVDA на клиенте. Например, если речь на клиенте отключена, удаленная система больше не говорит. В режиме по требованию речь удалённой системы произносится только тогда, когда удалённая сессия находится в фокусе. С помощью новой опции клиента "Входящая речь следует за локальным режимом речи" можно отключить звук в режиме по требованию или восстановить прежнее поведение.
+* Обновлены переводы.
 
 ### Версия 2.0.5
 
@@ -215,27 +215,27 @@
 
 Сдвиг применяется только в том случае, если локальный синтезатор поддерживает команды изменения высоты тона; синтезаторы без поддержки изменения высоты тона остаются без изменений.
 
-### Incoming Speech Follows Local Speech Mode
+### Входящая речь следует за локальным режимом речи
 
-This client option controls whether speech coming from the remote system follows the speech mode of NVDA on the client.
-You can choose between:
+Этот параметр клиента определяет, будет ли речь, поступающая из удалённой системы, соответствовать режиму речи NVDA на клиентском компьютере.
+Можно выбрать один из следующих вариантов:
 
-* No: remote speech is spoken in every speech mode on the client.
-* Yes, on-demand speaks while remote session has focus (default)
-* Yes, on-demand is silent
+* Нет: удалённая речь воспроизводится во всех режимах речи на клиентском устройстве.
+* Да, по требованию можно говорить, пока удалённая сессия находится в фокусе (по умолчанию)
+* Да, по требованию тишина
 
-When remote speech follows the speech mode on the client, the speech modes work as follows:
+Когда удалённая речь соответствует режиму речи на клиентском устройстве, режимы речи работают следующим образом:
 
-* Talk: remote speech is spoken.
-* On-demand: depending on the chosen option, remote speech is only spoken while the remote session has focus, or not at all.
-* Beeps: NVDA beeps instead of speaking remote speech.
-* Off: remote speech is not spoken.
+* Говорить: удалённая речь произносится.
+* По требованию: в зависимости от выбранного варианта, удалённая речь может произноситься только в то время, когда удаленная сессия находится в фокусе, или не произноситься вовсе.
+* Сигналы: вместо того чтобы произносить удалённую речь, NVDA издаёт звуковой сигнал.
+* Выключено: удалённая речь не произносится.
 
-Tones and sounds from the remote system play in every speech mode.
+Ссигналы и звуки из удалённой системы воспроизводятся во всех режимах речи.
 
-The speech mode of NVDA on the server applies as well.
-Remote speech is only spoken when both speech modes allow it.
-For example, when speech is set to on-demand on the server and to talk on the client, the remote system only speaks on demand.
+Также применяется речевой режим NVDA на сервере.
+Удалённая речь произносится только тогда, когда это позволяют оба режима речи.
+Например, если на сервере настроена передача речи по требованию, а на клиенте - речь, то удалённая система будет говорить только по требованию.
 
 ### Открыть диагностический отчёт
 
