@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
 "POT-Creation-Date: 2026-11-23 04:25+0000\n"
-"PO-Revision-Date: 2026-11-26 19:14\n"
+"PO-Revision-Date: 2026-12-05 09:53\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Simplified\n"
 "Language: zh_CN\n"
@@ -114,7 +114,7 @@ msgstr "传入语音音高变化百分比(&P)"
 #. follow the speech mode of NVDA on the client.
 #: addon\globalPlugins\rdAccess\settingsPanel.py:140
 msgid "Incoming speech &follows local speech mode"
-msgstr ""
+msgstr "传入语音遵循本地语音模式"
 
 #. Translators: The label for a combobox in RDAccess settings to control RdPIpe log level.
 #: addon\globalPlugins\rdAccess\settingsPanel.py:150
@@ -205,21 +205,21 @@ msgstr "声音和消息"
 #: addon\lib\configuration.py:71
 msgctxt "follow speech mode"
 msgid "No"
-msgstr ""
+msgstr "否"
 
 #. Translators: A choice in a combo box in RDAccess settings to let incoming speech
 #. follow the local speech mode.
 #: addon\lib\configuration.py:76
 msgctxt "follow speech mode"
 msgid "Yes, on-demand speaks while remote session has focus"
-msgstr ""
+msgstr "是，手动朗读模式且远程会话获得焦点时仍朗读"
 
 #. Translators: A choice in a combo box in RDAccess settings to let incoming speech
 #. follow the local speech mode.
 #: addon\lib\configuration.py:80
 msgctxt "follow speech mode"
 msgid "Yes, on-demand is silent"
-msgstr ""
+msgstr "是，手动朗读模式时不朗读"
 
 #. Translators: Name for a remote braille display.
 #: addon\synthDrivers\remote.py:34

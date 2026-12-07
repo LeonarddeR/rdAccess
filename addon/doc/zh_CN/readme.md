@@ -22,10 +22,10 @@ RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVD
 
 ## 更新日志
 
-### Version 2.1
+### 2.1 版
 
-* Speech coming from the remote system now follows the speech mode of NVDA on the client. For example, when speech is off on the client, the remote system no longer speaks. In on-demand mode, remote speech is only spoken while the remote session has focus. With the new client option "Incoming speech follows local speech mode", you can make on-demand mode silent, or restore the previous behavior.
-* Updated translations.
+* 来自远程系统的语音会遵循客户端的 NVDA 语音模式。例如，当客户端的语音模式为不朗读时，远程系统也不再朗读。在手动朗读模式下，远程语音仅在远程会话获得焦点时朗读。通过新的客户端选项“传入语音遵循本地语音模式”，您可将手动朗读模式设为不朗读或恢复以前的行为。
+* 更新翻译。
 
 ### 2.0.5 版
 
@@ -215,27 +215,27 @@ RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVD
 
 此音高变化仅在本地合成器支持音高命令时生效；不支持音高调整的合成器不受影响。
 
-### Incoming Speech Follows Local Speech Mode
+### 传入语音遵循本地语音模式
 
-This client option controls whether speech coming from the remote system follows the speech mode of NVDA on the client.
-You can choose between:
+此客户端选项控制来自远程系统的语音是否遵循客户端的 NVDA 语音模式。
+您可选择：
 
-* No: remote speech is spoken in every speech mode on the client.
-* Yes, on-demand speaks while remote session has focus (default)
-* Yes, on-demand is silent
+* 否：远程语音在客户端的所有语音模式下都会被朗读。
+* 是，手动朗读模式且远程会话获得焦点时仍朗读（默认）
+* 是，手动朗读模式时不朗读
 
-When remote speech follows the speech mode on the client, the speech modes work as follows:
+当远程语音遵循客户端的语音模式时，语音模式的工作方式如下：
 
-* Talk: remote speech is spoken.
-* On-demand: depending on the chosen option, remote speech is only spoken while the remote session has focus, or not at all.
-* Beeps: NVDA beeps instead of speaking remote speech.
-* Off: remote speech is not spoken.
+* 朗读：远程语音会被朗读。
+* 手动朗读：取决于所选选项，远程语音仅在远程会话获得焦点时朗读，或者完全不朗读。
+* 提示音：NVDA 会发出提示音而非朗读远程语音。
+* 不朗读：远程语音不会被朗读。
 
-Tones and sounds from the remote system play in every speech mode.
+来自远程系统的声音和提示音在所有语音模式下都会播放。
 
-The speech mode of NVDA on the server applies as well.
-Remote speech is only spoken when both speech modes allow it.
-For example, when speech is set to on-demand on the server and to talk on the client, the remote system only speaks on demand.
+服务器上的 NVDA 语音模式也同样适用。
+只有当两端语音模式都允许时，远程语音才会被朗读。
+例如，当服务器上的语音设置为手动朗读，而客户端设置为朗读时，远程系统仅手动朗读。
 
 ### 打开诊断报告
 
