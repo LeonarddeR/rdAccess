@@ -4,7 +4,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Project
 
-RDAccess (Remote Desktop Accessibility): NVDA add-on bridging speech and braille between NVDA on a remote-desktop server and NVDA on the client. Supports Microsoft Remote Desktop / AVD / Cloud PC, Citrix Workspace, Parallels RAS, VMware Horizon. Min NVDA 2025.1, Python 3.13.
+RDAccess (Remote Desktop Accessibility): NVDA add-on bridging speech and braille between NVDA on a remote-desktop server and NVDA on the client. Supports Microsoft Remote Desktop / AVD / Cloud PC, Citrix Workspace, Parallels RAS, VMware Horizon. Min NVDA 2026.1. Runs on Python 3.13 (NVDA 2026.x) and Python 3.15 (NVDA 2027.1 and later).
 
 Sibling source repos (paths relative to this repo):
 
@@ -31,6 +31,8 @@ Git hooks run via **prek** (Rust pre-commit alternative; config in `prek.toml`).
 Unit tests live in `tests/` (stdlib unittest): `uv run python -m unittest discover -s tests -t .`. They run without NVDA by stubbing NVDA runtime modules in `sys.modules` (`tests/_stubs.py`) and reusing the real `baseObject`/`extensionPoints` from the sibling `..\nvda\source` checkout, which must therefore be present. Tests cover `addon/lib/protocol`; integration behavior (pipes, drivers, NVDA core) is still validated manually against NVDA on a real RDP/Citrix session. The suite also runs as a prek hook and in the dedicated `unitTests.yml` CI workflow.
 
 Type checking uses **ty** (`[tool.ty]` in `pyproject.toml`), scoped to `addon/` + `buildVars.py`. NVDA internals are resolved against a sibling `..\nvda\source` checkout, so type checking requires the NVDA source repo alongside this one (CI clones it). `wx` / `serial.win32` resolve from the `wxPython` / `pyserial` dev deps.
+
+Development uses Python 3.15 (`.python-version`), like NVDA 2027.1. `requires-python` also allows 3.13 for NVDA 2026.x, so code must stay valid on 3.13. ruff targets 3.13 from that lower bound and flags newer syntax, such as an unparenthesized `except A, B:`. ty checks against `python-version = "3.13"`, and the build workflow also runs `ty check --python-version 3.15`. `unitTests.yml` runs the suite twice: Python 3.15 against NVDA master, and Python 3.13 against `release-2026.3.2`, the last NVDA release on 3.13. Locally, the sibling NVDA checkout must import on the venv's Python; NVDA's 3.15 source does not import on 3.13. Use the regular Python 3.15 build: wxPython has no wheel for free-threaded 3.15, so `uv sync` on one tries to build it from source.
 
 Indentation is **tabs** (ruff `indent-style=tab`, `W191` ignored). Line length 110. `from __future__ import annotations` is enforced (`future-annotations = true`).
 
