@@ -46,6 +46,9 @@ jobs:
     - name: Code checks
       run: $env:SKIP = "no-commit-to-branch"; uv run prek run --all-files
 
+    - name: Type check against Python 3.15
+      run: uv run ty check --python-version 3.15
+
     - name: building addon
       run: uv run scons && uv run scons pot
 

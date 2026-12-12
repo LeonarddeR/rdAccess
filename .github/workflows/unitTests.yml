@@ -7,12 +7,25 @@ on:
 
 jobs:
   unit-tests:
-    name: Run Unit Tests
+    name: Run Unit Tests (NVDA ${{ matrix.nvda-ref }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # NVDA's default branch, on the Python version in .python-version.
+          - nvda-ref: master
+          # The last NVDA release on Python 3.13.
+          - nvda-ref: release-2026.3.2
+            python: "3.13"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Use Python ${{ matrix.python }}
+        if: matrix.python
+        run: Set-Content -Path .python-version -Value "${{ matrix.python }}"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.3
@@ -25,7 +38,7 @@ jobs:
           python-version-file: ".python-version"
 
       - name: Checkout NVDA source
-        run: git clone --depth 1 --no-recurse-submodules https://github.com/nvaccess/nvda.git ../nvda
+        run: git clone --depth 1 --branch ${{ matrix.nvda-ref }} --no-recurse-submodules https://github.com/nvaccess/nvda.git ../nvda
 
       - name: Install dependencies
         run: uv sync

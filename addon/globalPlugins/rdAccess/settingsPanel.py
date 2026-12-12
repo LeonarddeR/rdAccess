@@ -205,11 +205,12 @@ class RemoteDesktopSettingsPanel(SettingsPanel):
 
 	def onSave(self):
 		assert config.conf is not None
+		operatingMode: configuration.OperatingMode = functools.reduce(
+			operator.or_,
+			(self.operatingModes[i] for i in self.operatingModeList.CheckedItems),
+		)
 		config.conf[configuration.CONFIG_SECTION_NAME][configuration.SettingName.OPERATING_MODE] = int(
-			functools.reduce(
-				operator.or_,
-				(self.operatingModes[i] for i in self.operatingModeList.CheckedItems),
-			),
+			operatingMode,
 		)
 		config.conf[configuration.CONFIG_SECTION_NAME][configuration.SettingName.RECOVER_REMOTE_SPEECH] = (
 			self.recoverRemoteSpeechCheckbox.IsChecked()
