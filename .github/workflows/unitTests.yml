@@ -28,7 +28,7 @@ jobs:
         run: Set-Content -Path .python-version -Value "${{ matrix.python }}"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 

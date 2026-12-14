@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en">
-<file id="readme.md" original="https://raw.githubusercontent.com/LeonarddeR/rdAccess/cb971dcbfd7d98b99767b9ec815f1051a8ab2592/readme.md">
+<file id="readme.md" original="https://raw.githubusercontent.com/LeonarddeR/rdAccess/bd47ca15a07420231a1cea3f015c03c383ae5d67/readme.md">
 <skeleton>
 # $(ID:95048d11-137d-4361-9ecf-3b4fbc7a1b09)
 
@@ -275,6 +275,16 @@ $(ID:b4bb2859-0c65-4147-b0e6-4b7e0f59ebb5)
 $(ID:1937b5bb-417e-4927-96ba-cd524c388964)
 $(ID:99e803df-2a88-410d-97d0-7a7b6dbd60b8)
 
+## $(ID:d72f422e-c647-4cfd-b406-18f0997650dd)
+
+$(ID:b42db0ad-28c6-4230-abe5-c62d2e2c5a4e)
+
+* $(ID:a98142ec-772c-4e87-a0d8-2feabdfab05a)
+* $(ID:cf9468bf-4ee6-449c-ab18-f377a8eb84dc)
+
+$(ID:800ad19b-f9c8-4962-9510-d3476348850b)
+$(ID:99ac0e99-46ec-4238-a22f-ae0802cab354)
+
 $(ID:86f06d0f-bb46-4120-9aab-7ca0b09d533f)
 
 $(ID:31af0890-4a2b-4a32-b6b7-ea3756464623)
@@ -286,6 +296,8 @@ $(ID:5adac34e-1949-4c95-b863-06595f430a5b)
 $(ID:441f0e78-04a8-47f1-9719-1dd550759596)
 
 $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
+
+$(ID:f4f91571-d319-4a32-b5cc-919073baf1fa)
 
 </skeleton>
 <unit id="95048d11-137d-4361-9ecf-3b4fbc7a1b09">
@@ -1850,9 +1862,60 @@ $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
 <source>RD Pipe is redistributed as part of this add-on under the terms of [version 3 of the GNU Affero General Public License][6].</source>
 </segment>
 </unit>
-<unit id="86f06d0f-bb46-4120-9aab-7ca0b09d533f">
+<unit id="d72f422e-c647-4cfd-b406-18f0997650dd">
 <notes>
 <note appliesTo="source">line: 275</note>
+<note appliesTo="source">prefix: ## </note>
+</notes>
+<segment>
+<source>Related Projects</source>
+</segment>
+</unit>
+<unit id="b42db0ad-28c6-4230-abe5-c62d2e2c5a4e">
+<notes>
+<note appliesTo="source">line: 277</note>
+</notes>
+<segment>
+<source>[nvda-rdp-linux][7] brings RDAccess to Linux, on both sides of a remote desktop connection:</source>
+</segment>
+</unit>
+<unit id="a98142ec-772c-4e87-a0d8-2feabdfab05a">
+<notes>
+<note appliesTo="source">line: 279</note>
+<note appliesTo="source">prefix: * </note>
+</notes>
+<segment>
+<source>On a Linux client using FreeRDP or Remmina, you get the speech and braille of NVDA on a Windows remote system.</source>
+</segment>
+</unit>
+<unit id="cf9468bf-4ee6-449c-ab18-f377a8eb84dc">
+<notes>
+<note appliesTo="source">line: 280</note>
+<note appliesTo="source">prefix: * </note>
+</notes>
+<segment>
+<source>On a Linux server running GNOME, Orca's speech and braille go to NVDA with RDAccess on a Windows client.</source>
+</segment>
+</unit>
+<unit id="800ad19b-f9c8-4962-9510-d3476348850b">
+<notes>
+<note appliesTo="source">line: 282</note>
+</notes>
+<segment>
+<source>This experimental project is maintained independently of RDAccess.</source>
+</segment>
+</unit>
+<unit id="99ac0e99-46ec-4238-a22f-ae0802cab354">
+<notes>
+<note appliesTo="source">line: 283</note>
+</notes>
+<segment>
+<source>Report issues with it on its own issue tracker.</source>
+</segment>
+</unit>
+<unit id="86f06d0f-bb46-4120-9aab-7ca0b09d533f">
+<notes>
+<note appliesTo="source">line: 285</note>
 </notes>
 <segment>
 <source>[1]: https://github.com/leonardder/</source>
@@ -1860,7 +1923,7 @@ $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
 </unit>
 <unit id="31af0890-4a2b-4a32-b6b7-ea3756464623">
 <notes>
-<note appliesTo="source">line: 277</note>
+<note appliesTo="source">line: 287</note>
 </notes>
 <segment>
 <source>[2]: https://www.nvaccess.org/addonStore/legacy?file=rdAccess</source>
@@ -1868,7 +1931,7 @@ $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
 </unit>
 <unit id="b9510c65-731b-422e-9e32-9afd547392d2">
 <notes>
-<note appliesTo="source">line: 279</note>
+<note appliesTo="source">line: 289</note>
 </notes>
 <segment>
 <source>[3]: https://github.com/leonardder/rdAccess/issues/1</source>
@@ -1876,7 +1939,7 @@ $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
 </unit>
 <unit id="5adac34e-1949-4c95-b863-06595f430a5b">
 <notes>
-<note appliesTo="source">line: 281</note>
+<note appliesTo="source">line: 291</note>
 </notes>
 <segment>
 <source>[4]: https://github.com/leonardder/rdAccess/issues</source>
@@ -1884,7 +1947,7 @@ $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
 </unit>
 <unit id="441f0e78-04a8-47f1-9719-1dd550759596">
 <notes>
-<note appliesTo="source">line: 283</note>
+<note appliesTo="source">line: 293</note>
 </notes>
 <segment>
 <source>[5]: https://github.com/leonardder/rd_pipe-rs</source>
@@ -1892,10 +1955,18 @@ $(ID:16b3d5ef-4f54-46e0-a5d9-01acbc01bd27)
 </unit>
 <unit id="16b3d5ef-4f54-46e0-a5d9-01acbc01bd27">
 <notes>
-<note appliesTo="source">line: 285</note>
+<note appliesTo="source">line: 295</note>
 </notes>
 <segment>
 <source>[6]: https://github.com/leonardder/rd_pipe-rs/blob/master/LICENSE</source>
+</segment>
+</unit>
+<unit id="f4f91571-d319-4a32-b5cc-919073baf1fa">
+<notes>
+<note appliesTo="source">line: 297</note>
+</notes>
+<segment>
+<source>[7]: https://github.com/pcressant/nvda-rdp-linux</source>
 </segment>
 </unit>
 </file>
