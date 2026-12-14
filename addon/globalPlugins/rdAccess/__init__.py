@@ -35,7 +35,6 @@ if typing.TYPE_CHECKING:
 		configuration,
 		driver,
 		namedPipe,
-		nvdaCompat,
 		protocol,
 		rdPipe,
 	)
@@ -43,7 +42,6 @@ else:
 	configuration = addon.loadModule("lib.configuration")
 	driver = addon.loadModule("lib.driver")
 	namedPipe = addon.loadModule("lib.namedPipe")
-	nvdaCompat = addon.loadModule("lib.nvdaCompat")
 	protocol = addon.loadModule("lib.protocol")
 	rdPipe = addon.loadModule("lib.rdPipe")
 
@@ -135,8 +133,7 @@ class RDGlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._pipeWatcher.directoryChanged.register(self._reconcilePipes)
 		self._pipeWatcher.start()
 		self._reconcilePipes()
-		if nvdaCompat.CAPS_LOCK_SYNC_SUPPORTED:
-			inputCore.decide_handleRawKey.register(self._vetoInjectedCapsLock)
+		inputCore.decide_handleRawKey.register(self._vetoInjectedCapsLock)
 
 	def __init__(self):
 		super().__init__()
@@ -214,8 +211,7 @@ class RDGlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._synthDetector.terminate()
 
 	def terminateOperatingModeClient(self):
-		if nvdaCompat.CAPS_LOCK_SYNC_SUPPORTED:
-			inputCore.decide_handleRawKey.unregister(self._vetoInjectedCapsLock)
+		inputCore.decide_handleRawKey.unregister(self._vetoInjectedCapsLock)
 		if self._pipeWatcher:
 			self._pipeWatcher.stop()
 			self._pipeWatcher = None

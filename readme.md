@@ -2,7 +2,7 @@
 
 * Authors: [Leonard de Ruijter][1]
 * Download [latest stable version][2]
-* NVDA compatibility: 2026.1 and later
+* NVDA compatibility: 2026.3 and later
 
 The RDAccess add-on (Remote Desktop Accessibility) adds support for Microsoft Remote Desktop, Citrix, Parallels RAS, or VMware Horizon remote sessions to NVDA.
 When installed on both the client and the server in NVDA, speech and braille generated on the server will be spoken and displayed in braille on the client machine.
@@ -21,6 +21,10 @@ This enables a user experience where managing a remote system feels as seamless 
 * Ability to control specific synthesizer and braille display settings without leaving the remote session
 
 ## Changelog
+
+### Version 3.0
+
+* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
 
 ### Version 2.1.1
 
@@ -153,7 +157,6 @@ When both the client and the server run NVDA with caps lock as an NVDA modifier 
 When this option is enabled on the client, these fed back caps lock presses no longer toggle caps lock on the client.
 When it is enabled on the server, the server reports its caps lock state to the client, which applies it as soon as the remote session loses focus.
 For correct behavior, this option needs to be enabled on both the client and the server; it is enabled by default on both.
-On the client, this option requires NVDA 2026.3 or later; the server side works with every NVDA version supported by the add-on.
 
 Note that while a remote desktop session window has focus, caps lock presses sent by other software, such as NVDA Remote Access, are suppressed on the client as well.
 

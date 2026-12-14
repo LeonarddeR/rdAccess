@@ -4,7 +4,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Project
 
-RDAccess (Remote Desktop Accessibility): NVDA add-on bridging speech and braille between NVDA on a remote-desktop server and NVDA on the client. Supports Microsoft Remote Desktop / AVD / Cloud PC, Citrix Workspace, Parallels RAS, VMware Horizon. Min NVDA 2026.1. Runs on Python 3.13 (NVDA 2026.x) and Python 3.15 (NVDA 2027.1 and later).
+RDAccess (Remote Desktop Accessibility): NVDA add-on bridging speech and braille between NVDA on a remote-desktop server and NVDA on the client. Supports Microsoft Remote Desktop / AVD / Cloud PC, Citrix Workspace, Parallels RAS, VMware Horizon. Min NVDA 2026.3. Runs on Python 3.13 (NVDA 2026.x) and Python 3.15 (NVDA 2027.1 and later).
 
 Sibling source repos (paths relative to this repo):
 
