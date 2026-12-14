@@ -271,6 +271,16 @@
 Это дополнение основано на [RD Pipe][5], библиотеке, написанной на Rust и поддерживающей клиентскую поддержку удалённых рабочих столов.
 RD Pipe распространяется как часть этого дополнения в соответствии с условиями [версии 3 GNU Affero General Public License][6].
 
+## Related Projects
+
+[nvda-rdp-linux][7] brings RDAccess to Linux, on both sides of a remote desktop connection:
+
+* On a Linux client using FreeRDP or Remmina, you get the speech and braille of NVDA on a Windows remote system.
+* On a Linux server running GNOME, Orca's speech and braille go to NVDA with RDAccess on a Windows client.
+
+This experimental project is maintained independently of RDAccess.
+Report issues with it on its own issue tracker.
+
 [1]: https://github.com/leonardder/
 
 [2]: https://www.nvaccess.org/addonStore/legacy?file=rdAccess
@@ -282,3 +292,5 @@ RD Pipe распространяется как часть этого допол
 [5]: https://github.com/leonardder/rd_pipe-rs
 
 [6]: https://github.com/leonardder/rd_pipe-rs/blob/master/LICENSE
+
+[7]: https://github.com/pcressant/nvda-rdp-linux

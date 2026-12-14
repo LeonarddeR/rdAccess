@@ -271,6 +271,16 @@ Ji bo ragihandina pirsgirêkekê an beşdarbûnê, li [rûpela pirsgirêkan li s
 Ev pêvek xwe dispêre [RD Pipe][5], pirtûkxaneyek ku bi Rust hatiye nivîsandin û piştgiriya xerîdarê sermaseya dûr dike.
 RD Pipe wekî beşek ji vê pêvekê li gorî şertên [guhertoya 3-an a Lîsansa Giştî ya GNU Affero][6] ji nû ve tê belavkirin.
 
+## Related Projects
+
+[nvda-rdp-linux][7] brings RDAccess to Linux, on both sides of a remote desktop connection:
+
+* On a Linux client using FreeRDP or Remmina, you get the speech and braille of NVDA on a Windows remote system.
+* On a Linux server running GNOME, Orca's speech and braille go to NVDA with RDAccess on a Windows client.
+
+This experimental project is maintained independently of RDAccess.
+Report issues with it on its own issue tracker.
+
 [1]: https://github.com/leonardder/
 
 [2]: https://www.nvaccess.org/addonStore/legacy?file=rdAccess
@@ -282,3 +292,5 @@ RD Pipe wekî beşek ji vê pêvekê li gorî şertên [guhertoya 3-an a Lîsans
 [5]: https://github.com/leonardder/rd_pipe-rs
 
 [6]: https://github.com/leonardder/rd_pipe-rs/blob/master/LICENSE
+
+[7]: https://github.com/pcressant/nvda-rdp-linux
