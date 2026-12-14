@@ -115,10 +115,12 @@ class RemoteBrailleHandler(RemoteHandler[nvdaCompat.BrailleDisplayDriver]):
 			and not braille.handler.enabled
 			and self.hasFocus
 		):
+			cellIndexes = gesture.cellIndexes
 			kwargs: dict[str, typing.Any] = {
 				"source": gesture.source,
 				"id": gesture.id,
-				"routingIndex": nvdaCompat.getRoutingIndex(gesture),
+				"routingIndex": max(cellIndexes) if cellIndexes else None,
+				"cellIndexes": cellIndexes,
 				"model": gesture.model,
 			}
 			if isinstance(gesture, nvdaCompat.BrailleInputGesture):

@@ -5,8 +5,7 @@
 """Access to NVDA symbols that moved, or that differ across the supported NVDA versions.
 
 The braille symbols live in the ``braille.display``, ``braille.constants``, ``braille.extensions`` and
-``braille.input`` packages. ``BrailleDisplayGesture`` exposes ``cellIndexes`` (a list), which
-:func:`getRoutingIndex` and :func:`applyRoutingIndex` map to a single routing index.
+``braille.input`` packages.
 
 On NVDA 2027.1 and later the ``GENERIC_READ``, ``GENERIC_WRITE`` and ``DUPLICATE_SAME_ACCESS``
 constants live in the ``winBindings.kernel32.GENERIC`` and ``winBindings.kernel32.DUPLICATE``
@@ -47,23 +46,7 @@ __all__ = (
 	"BrailleInputGesture",
 	"braille_decide_enabled",
 	"braille_displayChanged",
-	"getRoutingIndex",
-	"applyRoutingIndex",
 	"DUPLICATE_SAME_ACCESS",
 	"GENERIC_READ",
 	"GENERIC_WRITE",
 )
-
-
-def getRoutingIndex(gesture: BrailleDisplayGesture) -> int | None:
-	"""Return the routing cell index addressed by ``gesture``, or ``None``.
-
-	This reads the highest entry of ``cellIndexes``; a multi-cell gesture collapses to that single index.
-	"""
-	cellIndexes = gesture.cellIndexes
-	return max(cellIndexes) if cellIndexes else None
-
-
-def applyRoutingIndex(gesture: BrailleDisplayGesture, routingIndex: int | None) -> None:
-	"""Store ``routingIndex`` on ``gesture`` as its ``cellIndexes``."""
-	gesture.cellIndexes = [routingIndex] if routingIndex is not None else None

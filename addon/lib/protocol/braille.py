@@ -7,7 +7,6 @@ from enum import StrEnum
 from ..nvdaCompat import (
 	BrailleDisplayGesture as _BrailleDisplayGesture,
 	BrailleInputGesture as _BrailleInputGesture,
-	applyRoutingIndex,
 )
 
 
@@ -25,15 +24,19 @@ class BrailleInputGesture(_BrailleDisplayGesture, _BrailleInputGesture):
 		source: str,
 		id: str,
 		routingIndex: int | None = None,
+		cellIndexes: list[int] | None = None,
 		model: str | None = None,
 		dots: int = 0,
 		space: bool = False,
 		**kwargs,
 	):
+		"""``cellIndexes`` takes precedence; without it, ``routingIndex`` addresses a single cell."""
 		super().__init__()
 		self.source = source
 		self.id = id
-		applyRoutingIndex(self, routingIndex)
+		if cellIndexes is None and routingIndex is not None:
+			cellIndexes = [routingIndex]
+		self.cellIndexes = cellIndexes
 		self.model = model
 		self.dots = dots
 		self.space = space
