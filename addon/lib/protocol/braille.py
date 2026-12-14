@@ -2,7 +2,7 @@
 # Copyright 2023 Leonard de Ruijter <alderuijter@gmail.com>
 # License: GNU General Public License version 2.0 or later
 
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 
 from ..nvdaCompat import (
 	BrailleDisplayGesture as _BrailleDisplayGesture,
@@ -11,20 +11,12 @@ from ..nvdaCompat import (
 )
 
 
-class BrailleCommand(IntEnum):
-	DISPLAY = ord(b"D")
-	EXECUTE_GESTURE = ord(b"G")
-
-
 class BrailleAttribute(StrEnum):
 	NUM_CELLS = "numCells"
 	NUM_COLS = "numCols"
 	NUM_ROWS = "numRows"
 	GESTURE_MAP = "gestureMap"
 	OBJECT_GESTURE_MAP = "_gestureMap"
-
-
-GESTURE_FIELDS = ("source", "id", "routingIndex", "model", "dots", "space")
 
 
 class BrailleInputGesture(_BrailleDisplayGesture, _BrailleInputGesture):

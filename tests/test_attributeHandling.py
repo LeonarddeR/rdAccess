@@ -10,26 +10,8 @@ import time
 import unittest
 
 from lib import protocol
-from lib.protocol import legacy
 
-from tests._fakes import FakeHandlerBase, buildMessage
-
-
-def _attrRequest(attribute: str) -> bytes:
-	"""Raw ATTRIBUTE request message (empty value) as a v1 peer would send it."""
-	payload = protocol.ATTRIBUTE_SEPARATOR + attribute.encode("ASCII") + protocol.ATTRIBUTE_SEPARATOR
-	return buildMessage(protocol.DriverType.SPEECH, protocol.GenericCommand.ATTRIBUTE, payload)
-
-
-def _attrPush(attribute: str, value) -> bytes:
-	"""Raw ATTRIBUTE value push message as a v1 peer would send it."""
-	payload = (
-		protocol.ATTRIBUTE_SEPARATOR
-		+ attribute.encode("ASCII")
-		+ protocol.ATTRIBUTE_SEPARATOR
-		+ legacy.encodeAttributeValue(attribute, value)
-	)
-	return buildMessage(protocol.DriverType.SPEECH, protocol.GenericCommand.ATTRIBUTE, payload)
+from tests._fakes import LEGACY_LANGUAGE_REQUEST, FakeHandlerBase, attributeValueLine
 
 
 class LanguageSender(FakeHandlerBase):
@@ -46,22 +28,17 @@ class TestRequestPath(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_request_triggers_reply_write(self):
-		"""Empty-value ATTRIBUTE message causes setRemoteAttribute to be called."""
-		self.handler._onReceive(_attrRequest(protocol.SpeechAttribute.LANGUAGE))
+		"""A legacy request causes one reply write."""
+		self.handler._onReceive(LEGACY_LANGUAGE_REQUEST)
 		self.assertEqual(len(self.handler._dev.writes), 1)
 
-	def test_reply_payload_contains_attribute_and_value(self):
-		"""The written reply embeds ``language`` and the encoded value in its payload."""
-		self.handler._onReceive(_attrRequest(protocol.SpeechAttribute.LANGUAGE))
-		written = self.handler._dev.writes[0]
-		expected_payload = (
-			protocol.ATTRIBUTE_SEPARATOR
-			+ b"language"
-			+ protocol.ATTRIBUTE_SEPARATOR
-			+ legacy.encodeAttributeValue(protocol.SpeechAttribute.LANGUAGE, "nl")
+	def test_reply_is_json_attribute_value(self):
+		"""The reply to a legacy request is a JSON attribute_value line."""
+		self.handler._onReceive(LEGACY_LANGUAGE_REQUEST)
+		self.assertEqual(
+			self.handler._serializer.deserialize(self.handler._dev.writes[0]),
+			{"type": "attribute_value", "attribute": "language", "value": "nl"},
 		)
-		# The written message is a full wire message; the payload starts at byte 4.
-		self.assertIn(expected_payload, written)
 
 
 class LanguageReceiver(FakeHandlerBase):
@@ -78,7 +55,7 @@ class TestPushPath(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_push_stores_decoded_value(self):
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.LANGUAGE, "nl"))
+		self.handler._onReceive(attributeValueLine(protocol.SpeechAttribute.LANGUAGE, "nl"))
 		value = self.handler._attributeValueProcessor.getValue(
 			protocol.SpeechAttribute.LANGUAGE,
 			fallBackToDefault=False,
@@ -87,7 +64,7 @@ class TestPushPath(unittest.TestCase):
 
 	def test_push_no_writes(self):
 		"""An incoming push must not generate a reply write."""
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.LANGUAGE, "nl"))
+		self.handler._onReceive(attributeValueLine(protocol.SpeechAttribute.LANGUAGE, "nl"))
 		self.assertEqual(self.handler._dev.writes, [])
 
 
@@ -111,7 +88,7 @@ class TestUpdateCallback(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_callback_fires_on_push(self):
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.LANGUAGE, "nl"))
+		self.handler._onReceive(attributeValueLine(protocol.SpeechAttribute.LANGUAGE, "nl"))
 		self.assertEqual(len(self.handler.callback_calls), 1)
 		attr, val = self.handler.callback_calls[0]
 		self.assertEqual(attr, protocol.SpeechAttribute.LANGUAGE)
@@ -126,7 +103,7 @@ class TestUpdateCallback(unittest.TestCase):
 
 	def test_callback_records_correct_value_inside_body(self):
 		"""Callback body sees exactly the value that was pushed, not stale state."""
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.LANGUAGE, "fr"))
+		self.handler._onReceive(attributeValueLine(protocol.SpeechAttribute.LANGUAGE, "fr"))
 		self.assertEqual(self.handler.callback_calls[-1], (protocol.SpeechAttribute.LANGUAGE, "fr"))
 
 
@@ -221,14 +198,14 @@ class TestWildcardReceiver(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_wildcard_invoked_with_concrete_attribute(self):
-		self.handler._onReceive(_attrPush("setting_rate", 50))
+		self.handler._onReceive(attributeValueLine("setting_rate", 50))
 		self.assertEqual(len(self.handler.wildcard_calls), 1)
 		attr, value = self.handler.wildcard_calls[0]
 		self.assertEqual(attr, "setting_rate")
 		self.assertEqual(value, 50)
 
 	def test_value_stored_under_concrete_attribute(self):
-		self.handler._onReceive(_attrPush("setting_rate", 50))
+		self.handler._onReceive(attributeValueLine("setting_rate", 50))
 		val = self.handler._attributeValueProcessor.getValue("setting_rate", fallBackToDefault=False)
 		self.assertEqual(val, 50)
 
@@ -256,15 +233,15 @@ class TestExactBeatsWildcard(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_exact_handler_invoked_for_setting_voice(self):
-		self.handler._onReceive(_attrPush("setting_voice", "David"))
+		self.handler._onReceive(attributeValueLine("setting_voice", "David"))
 		self.assertEqual(self.handler.exact_calls, ["David"])
 
 	def test_wildcard_not_invoked_for_setting_voice(self):
-		self.handler._onReceive(_attrPush("setting_voice", "David"))
+		self.handler._onReceive(attributeValueLine("setting_voice", "David"))
 		self.assertEqual(self.handler.wildcard_calls, [])
 
 	def test_wildcard_still_handles_other_settings(self):
-		self.handler._onReceive(_attrPush("setting_rate", 75))
+		self.handler._onReceive(attributeValueLine("setting_rate", 75))
 		self.assertEqual(len(self.handler.wildcard_calls), 1)
 		self.assertEqual(self.handler.exact_calls, [])
 
@@ -303,7 +280,6 @@ class TestWildcardSender(unittest.TestCase):
 	def test_wildcard_sender_reply_contains_value(self):
 		self.handler._attributeSenderStore("availableVoices")
 		written = self.handler._dev.writes[0]
-		# The value is pickled; the string's UTF-8 bytes appear inside the pickle.
 		self.assertIn(b"data_for_availableVoices", written)
 
 
@@ -433,7 +409,7 @@ class TestPendingCleared(unittest.TestCase):
 		avp.setAttributeRequestPending(protocol.SpeechAttribute.LANGUAGE)
 		self.assertTrue(avp.isAttributeRequestPending(protocol.SpeechAttribute.LANGUAGE))
 
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.LANGUAGE, "nl"))
+		self.handler._onReceive(attributeValueLine(protocol.SpeechAttribute.LANGUAGE, "nl"))
 		self.assertFalse(avp.isAttributeRequestPending(protocol.SpeechAttribute.LANGUAGE))
 
 
@@ -513,7 +489,6 @@ class CapsLockToggleSender(FakeHandlerBase):
 class TestCapsLockToggleSender(unittest.TestCase):
 	def setUp(self):
 		self.handler = CapsLockToggleSender()
-		self.handler._sendJson = True
 		self.addCleanup(self.handler.terminate)
 
 	def test_sender_store_writes_one_json_line(self):

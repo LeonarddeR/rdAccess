@@ -12,7 +12,7 @@ import unittest
 from lib import protocol
 from lib.protocol.messages import RdMessageType
 
-from tests._fakes import FakeHandlerBase, buildMessage, speakFrame
+from tests._fakes import FakeHandlerBase, buildMessage, speakLine
 
 
 class SpeakCapture(FakeHandlerBase):
@@ -35,59 +35,31 @@ class SpeakCapture(FakeHandlerBase):
 		self.cancel_calls += 1
 
 
-def _speakJsonLine(sequence: list) -> bytes:
-	return protocol.RemoteProtocolHandler._serializer.serialize(
-		type=RdMessageType.SPEAK,
-		sequence=sequence,
-	)
-
-
 class TestCompleteMessage(unittest.TestCase):
 	def setUp(self):
 		self.handler = SpeakCapture()
 		self.addCleanup(self.handler.terminate)
 
-	def test_single_complete_message_dispatches_once(self):
-		sequence = ["hello world"]
-		self.handler._onReceive(speakFrame(sequence))
-		self.assertEqual(self.handler.speak_sequences, [sequence])
-
 	def test_single_complete_message_exact_payload_content(self):
 		sequence = ["\x00\x01\x02\x03", "second item"]
-		self.handler._onReceive(speakFrame(sequence))
+		self.handler._onReceive(speakLine(sequence))
 		self.assertEqual(len(self.handler.speak_sequences), 1)
 		self.assertEqual(self.handler.speak_sequences[0], sequence)
 
 
 class TestPartialDelivery(unittest.TestCase):
-	"""Payload delivered in chunks; every split point lies after the 4-byte header."""
+	"""A line delivered in chunks dispatches once, after its last chunk."""
 
 	def setUp(self):
 		self.handler = SpeakCapture()
 		self.addCleanup(self.handler.terminate)
 
-	def test_two_way_split_after_header(self):
-		"""header + first half of payload → no dispatch; second half → dispatch once."""
-		sequence = ["abcdefghij"]
-		msg = speakFrame(sequence)
-		# Split at byte 9 (header is 4 bytes, split in the middle of payload)
-		split = 4 + 5
-		self.handler._onReceive(msg[:split])
-		self.assertEqual(
-			self.handler.speak_sequences,
-			[],
-			"No dispatch expected before full payload arrives",
-		)
-		self.handler._onReceive(msg[split:])
-		self.assertEqual(self.handler.speak_sequences, [sequence])
-
 	def test_three_way_split(self):
-		"""Three chunks spanning the payload → exactly one dispatch with full payload."""
+		"""Three chunks spanning the line → exactly one dispatch with the full payload."""
 		sequence = ["0123456789abcdef"]
-		msg = speakFrame(sequence)
-		# All split points are strictly after the 4-byte header.
-		split1 = 4 + 4
-		split2 = 4 + 10
+		msg = speakLine(sequence)
+		split1 = 8
+		split2 = 20
 		self.handler._onReceive(msg[:split1])
 		self.assertEqual(self.handler.speak_sequences, [])
 		self.handler._onReceive(msg[split1:split2])
@@ -96,9 +68,9 @@ class TestPartialDelivery(unittest.TestCase):
 		self.assertEqual(self.handler.speak_sequences, [sequence])
 
 	def test_split_one_byte_before_end(self):
-		"""All but the last payload byte in the first chunk."""
+		"""All but the line separator in the first chunk."""
 		sequence = ["xyz"]
-		msg = speakFrame(sequence)
+		msg = speakLine(sequence)
 		split = len(msg) - 1
 		self.handler._onReceive(msg[:split])
 		self.assertEqual(self.handler.speak_sequences, [])
@@ -107,7 +79,7 @@ class TestPartialDelivery(unittest.TestCase):
 
 
 class TestCoalescedMessages(unittest.TestCase):
-	"""Multiple complete messages arriving in a single _onReceive call."""
+	"""Multiple complete lines arriving in a single _onReceive call."""
 
 	def setUp(self):
 		self.handler = SpeakCapture()
@@ -116,25 +88,25 @@ class TestCoalescedMessages(unittest.TestCase):
 	def test_two_complete_messages_both_dispatched(self):
 		sequence1 = ["first"]
 		sequence2 = ["second"]
-		self.handler._onReceive(speakFrame(sequence1) + speakFrame(sequence2))
+		self.handler._onReceive(speakLine(sequence1) + speakLine(sequence2))
 		self.assertEqual(self.handler.speak_sequences, [sequence1, sequence2])
 
 	def test_three_complete_messages_all_dispatched_in_order(self):
 		sequences = [["alpha"], ["beta"], ["gamma"]]
-		msg = b"".join(speakFrame(s) for s in sequences)
+		msg = b"".join(speakLine(s) for s in sequences)
 		self.handler._onReceive(msg)
 		self.assertEqual(self.handler.speak_sequences, sequences)
 
 	def test_coalesced_preserves_payload_content(self):
 		sequence1 = ["\xff\xfe"]
 		sequence2 = ["\x00"]
-		self.handler._onReceive(speakFrame(sequence1) + speakFrame(sequence2))
+		self.handler._onReceive(speakLine(sequence1) + speakLine(sequence2))
 		self.assertEqual(self.handler.speak_sequences[0], sequence1)
 		self.assertEqual(self.handler.speak_sequences[1], sequence2)
 
 
 class TestCoalescedPartial(unittest.TestCase):
-	"""A complete message plus part of the next in one call; the remainder in a later call."""
+	"""A complete line plus part of the next in one call; the remainder in a later call."""
 
 	def setUp(self):
 		self.handler = SpeakCapture()
@@ -143,10 +115,9 @@ class TestCoalescedPartial(unittest.TestCase):
 	def test_complete_plus_partial_then_remainder(self):
 		sequence1 = ["complete"]
 		sequence2 = ["partial-message-payload"]
-		msg1 = speakFrame(sequence1)
-		msg2 = speakFrame(sequence2)
-		# Split msg2 after its header, in the middle of its payload.
-		split_in_msg2 = 4 + (len(msg2) - 4) // 2
+		msg1 = speakLine(sequence1)
+		msg2 = speakLine(sequence2)
+		split_in_msg2 = len(msg2) // 2
 		self.handler._onReceive(msg1 + msg2[:split_in_msg2])
 		# message1 must have been dispatched; message2 not yet.
 		self.assertEqual(self.handler.speak_sequences, [sequence1])
@@ -154,10 +125,10 @@ class TestCoalescedPartial(unittest.TestCase):
 		self.assertEqual(self.handler.speak_sequences, [sequence1, sequence2])
 
 	def test_two_complete_then_partial_then_rest(self):
-		"""Two complete messages, then a partial, then the rest of the partial."""
+		"""Two complete lines, then a partial, then the rest of the partial."""
 		sequences = [["one"], ["two"], ["three-is-the-long-one"]]
-		msgs = [speakFrame(s) for s in sequences]
-		split = 4 + (len(msgs[2]) - 4) // 2
+		msgs = [speakLine(s) for s in sequences]
+		split = len(msgs[2]) // 2
 		self.handler._onReceive(msgs[0] + msgs[1] + msgs[2][:split])
 		self.assertEqual(self.handler.speak_sequences, [sequences[0], sequences[1]])
 		self.handler._onReceive(msgs[2][split:])
@@ -172,41 +143,37 @@ class TestWrongDriverType(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_braille_drivertype_on_speech_handler_raises(self):
-		msg = buildMessage(protocol.DriverType.BRAILLE, protocol.SpeechCommand.SPEAK, b"data")
+		msg = buildMessage(protocol.DriverType.BRAILLE, ord("S"), b"data")
 		with self.assertRaises(RuntimeError):
 			self.handler._onReceive(msg)
 
 	def test_wrong_drivertype_no_dispatch(self):
 		"""Even though an error is raised, no SPEAK handler should have fired."""
-		msg = buildMessage(protocol.DriverType.BRAILLE, protocol.SpeechCommand.SPEAK, b"data")
+		msg = buildMessage(protocol.DriverType.BRAILLE, ord("S"), b"data")
 		with contextlib.suppress(RuntimeError):
 			self.handler._onReceive(msg)
 		self.assertEqual(self.handler.speak_sequences, [])
 
 
-class TestEmptyPayload(unittest.TestCase):
-	"""Empty-payload messages still dispatch; CANCEL has an empty payload on the wire."""
+class TestMessageWithoutFields(unittest.TestCase):
+	"""A line with only a type dispatches; cancel carries no fields."""
 
 	def setUp(self):
 		self.handler = SpeakCapture()
 		self.addCleanup(self.handler.terminate)
 
-	def test_empty_payload_dispatches(self):
-		msg = buildMessage(protocol.DriverType.SPEECH, protocol.SpeechCommand.CANCEL, b"")
-		self.handler._onReceive(msg)
+	def test_cancel_dispatches(self):
+		self.handler._onReceive(b'{"type": "cancel"}\n')
 		self.assertEqual(self.handler.cancel_calls, 1)
 
-	def test_empty_payload_then_nonempty(self):
-		"""Empty-payload message followed by a message with payload — both dispatched."""
-		msg1 = buildMessage(protocol.DriverType.SPEECH, protocol.SpeechCommand.CANCEL, b"")
-		msg2 = speakFrame(["after"])
-		self.handler._onReceive(msg1 + msg2)
+	def test_cancel_then_speak(self):
+		self.handler._onReceive(b'{"type": "cancel"}\n' + speakLine(["after"]))
 		self.assertEqual(self.handler.cancel_calls, 1)
 		self.assertEqual(self.handler.speak_sequences, [["after"]])
 
 
-class TestDualStackSniffing(unittest.TestCase):
-	"""JSON lines and legacy frames arriving interleaved on the same connection."""
+class TestJsonLines(unittest.TestCase):
+	"""JSON lines arriving on a connection."""
 
 	def setUp(self):
 		self.handler = SpeakCapture()
@@ -214,39 +181,16 @@ class TestDualStackSniffing(unittest.TestCase):
 
 	def test_json_line_dispatches(self):
 		sequence = ["json hello"]
-		self.handler._onReceive(_speakJsonLine(sequence))
+		self.handler._onReceive(speakLine(sequence))
 		self.assertEqual(self.handler.speak_sequences, [sequence])
 
-	def test_json_line_marks_peer_v2(self):
-		self.assertEqual(self.handler._peerProtocolVersion, 1)
-		self.handler._onReceive(_speakJsonLine(["x"]))
-		self.assertEqual(self.handler._peerProtocolVersion, protocol.PROTOCOL_VERSION)
-
-	def test_legacy_frame_does_not_mark_peer_v2(self):
-		self.handler._onReceive(speakFrame(["x"]))
-		self.assertEqual(self.handler._peerProtocolVersion, 1)
-
-	def test_interleaved_legacy_json_legacy_in_one_receive(self):
-		data = speakFrame(["legacy-1"]) + _speakJsonLine(["json-2"]) + speakFrame(["legacy-3"])
-		self.handler._onReceive(data)
-		self.assertEqual(self.handler.speak_sequences, [["legacy-1"], ["json-2"], ["legacy-3"]])
-
 	def test_json_line_split_across_receives(self):
-		line = _speakJsonLine(["split json line"])
+		line = speakLine(["split json line"])
 		split = len(line) // 2
 		self.handler._onReceive(line[:split])
 		self.assertEqual(self.handler.speak_sequences, [])
 		self.handler._onReceive(line[split:])
 		self.assertEqual(self.handler.speak_sequences, [["split json line"]])
-
-	def test_split_legacy_frame_followed_by_json(self):
-		frame = speakFrame(["legacy part"])
-		line = _speakJsonLine(["json after"])
-		split = 4 + (len(frame) - 4) // 2
-		self.handler._onReceive(frame[:split])
-		self.assertEqual(self.handler.speak_sequences, [])
-		self.handler._onReceive(frame[split:] + line)
-		self.assertEqual(self.handler.speak_sequences, [["legacy part"], ["json after"]])
 
 	def test_malformed_json_line_logged_not_raised(self):
 		self.handler._onReceive(b"{not valid json}\n")
@@ -266,20 +210,8 @@ class TestProtocolVersionMessage(unittest.TestCase):
 		self.handler = SpeakCapture()
 		self.addCleanup(self.handler.terminate)
 
-	def test_version_message_records_peer_version(self):
-		line = protocol.RemoteProtocolHandler._serializer.serialize(
-			type=RdMessageType.PROTOCOL_VERSION,
-			version=2,
-			channel="NVDA-SPEECH",
-		)
-		self.handler._onReceive(line)
-		self.assertEqual(self.handler._peerProtocolVersion, 2)
-
 	def test_channel_mismatch_rejected(self):
-		"""A braille channel handshake on a speech handler must not record anything.
-
-		The JSON line itself would mark the peer as v2, so the version must stay
-		untouched only through the explicit early return; assert on the log instead."""
+		"""A braille channel handshake on a speech handler logs an error."""
 		from logHandler import log
 
 		log.records.clear()
@@ -287,17 +219,13 @@ class TestProtocolVersionMessage(unittest.TestCase):
 			RdMessageType.PROTOCOL_VERSION,
 			{"version": 2, "channel": "NVDA-BRAILLE"},
 		)
-		self.assertEqual(self.handler._peerProtocolVersion, 1)
 		self.assertTrue(any("unexpected channel" in msg for _level, msg in log.records))
 
 	def test_ping_is_noop(self):
 		line = protocol.RemoteProtocolHandler._serializer.serialize(type=RdMessageType.PING)
 		self.handler._onReceive(line)
 		self.assertEqual(self.handler.speak_sequences, [])
-		# The ping itself is a no-op; the only permitted write is the one-shot
-		# protocol_version handshake triggered by implicitly detecting a v2 peer.
-		for written in self.handler._dev.writes:
-			self.assertIn(b'"type": "protocol_version"', written)
+		self.assertEqual(self.handler._dev.writes, [])
 
 
 if __name__ == "__main__":

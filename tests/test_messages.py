@@ -6,13 +6,12 @@
 
 from __future__ import annotations
 
-import sys
 import unittest
 
 from lib import protocol
 
 import tests  # noqa: F401 — bootstrap sys.path + stubs
-from tests._fakes import FakeHandlerBase, buildMessage
+from tests._fakes import FakeHandlerBase
 
 
 class _HandlerWithLanguageReceiver(FakeHandlerBase):
@@ -35,46 +34,30 @@ class _HandlerWithRecordingCommandHandler(FakeHandlerBase):
 		self.receivedSequences.append(sequence)
 
 
-class TestLegacySendWireFormat(unittest.TestCase):
-	"""Legacy wire bytes produced by sendMessage before the JSON switch."""
+class TestSendWireFormat(unittest.TestCase):
+	"""sendMessage writes one JSON line per message."""
 
 	def setUp(self):
 		self.handler = FakeHandlerBase()
 		self.addCleanup(self.handler.terminate)
 
-	def test_send_message_speak_frame_layout(self):
-		"""A SPEAK message writes driverType, command byte, LE length field and payload."""
+	def test_send_message_writes_json_line(self):
 		self.handler.sendMessage(protocol.RdMessageType.SPEAK, sequence=["abc"])
 
+		self.assertEqual(len(self.handler._dev.writes), 1)
 		written = self.handler._dev.writes[0]
-		self.assertEqual(written[0:1], b"S")
-		self.assertEqual(written[1], protocol.SpeechCommand.SPEAK)
-		length_field = int.from_bytes(written[2:4], sys.byteorder)
-		self.assertEqual(length_field, len(written) - 4)
-
-	def test_send_message_matches_build_message(self):
-		"""sendMessage output is identical to the buildMessage helper over the encoded payload."""
-		sequence = ["abc"]
-		self.handler.sendMessage(protocol.RdMessageType.SPEAK, sequence=sequence)
-
-		command, payload = protocol.legacy.encodeCommandPayload(
-			protocol.DriverType.SPEECH,
-			protocol.RdMessageType.SPEAK,
-			{"sequence": sequence},
+		self.assertTrue(written.endswith(b"\n"))
+		self.assertEqual(
+			self.handler._serializer.deserialize(written),
+			{"type": "speak", "sequence": ["abc"]},
 		)
-		expected = buildMessage(protocol.DriverType.SPEECH, command, payload)
-		self.assertEqual(self.handler._dev.writes, [expected])
 
-	def test_send_message_empty_payload(self):
-		"""CANCEL writes a zero-length field and no payload bytes."""
+	def test_send_message_without_fields(self):
+		"""CANCEL writes a line with only its type."""
 		self.handler.sendMessage(protocol.RdMessageType.CANCEL)
 
 		written = self.handler._dev.writes[0]
-		# Length field is bytes 2-3; must be zero
-		length_field = int.from_bytes(written[2:4], sys.byteorder)
-		self.assertEqual(length_field, 0)
-		# Total message size is exactly 4 bytes (header only)
-		self.assertEqual(len(written), 4)
+		self.assertEqual(self.handler._serializer.deserialize(written), {"type": "cancel"})
 
 
 class TestLargePayloadRoundtrip(unittest.TestCase):
@@ -85,16 +68,6 @@ class TestLargePayloadRoundtrip(unittest.TestCase):
 		self.receiver = _HandlerWithRecordingCommandHandler()
 		self.addCleanup(self.sender.terminate)
 		self.addCleanup(self.receiver.terminate)
-
-	def test_large_payload_length_field(self):
-		"""A payload larger than 255 bytes exercises both bytes of the length field."""
-		sequence = ["x" * 300]
-		self.sender.sendMessage(protocol.RdMessageType.SPEAK, sequence=sequence)
-
-		written = self.sender._dev.writes[0]
-		length_field = int.from_bytes(written[2:4], sys.byteorder)
-		self.assertEqual(length_field, len(written) - 4)
-		self.assertGreater(length_field, 255)
 
 	def test_large_payload_roundtrip_via_on_receive(self):
 		"""Feeding large written bytes into _onReceive dispatches the sequence intact."""
@@ -114,22 +87,14 @@ class TestSetRemoteAttribute(unittest.TestCase):
 		self.handler = FakeHandlerBase()
 		self.addCleanup(self.handler.terminate)
 
-	def test_set_remote_attribute_payload_format(self):
-		"""setRemoteAttribute writes ATTRIBUTE command with `attribute`value payload."""
+	def test_set_remote_attribute_writes_attribute_value_line(self):
 		self.handler.setRemoteAttribute("language", "nl")
 
 		self.assertEqual(len(self.handler._dev.writes), 1)
-		written = self.handler._dev.writes[0]
-
-		# driverType byte
-		self.assertEqual(written[0:1], b"S")
-		# command byte
-		self.assertEqual(written[1], protocol.GenericCommand.ATTRIBUTE)
-
-		# payload is everything after the 4-byte header
-		payload = written[4:]
-		expected_payload = b"`language`" + protocol.legacy.encodeAttributeValue("language", "nl")
-		self.assertEqual(payload, expected_payload)
+		self.assertEqual(
+			self.handler._serializer.deserialize(self.handler._dev.writes[0]),
+			{"type": "attribute_value", "attribute": "language", "value": "nl"},
+		)
 
 
 class TestRequestRemoteAttribute(unittest.TestCase):
@@ -139,20 +104,14 @@ class TestRequestRemoteAttribute(unittest.TestCase):
 		self.handler = FakeHandlerBase()
 		self.addCleanup(self.handler.terminate)
 
-	def test_request_remote_attribute_payload_format(self):
-		"""requestRemoteAttribute writes ATTRIBUTE command with trailing separator and empty value."""
+	def test_request_remote_attribute_writes_attribute_request_line(self):
 		self.handler.requestRemoteAttribute("language")
 
 		self.assertEqual(len(self.handler._dev.writes), 1)
-		written = self.handler._dev.writes[0]
-
-		self.assertEqual(written[0:1], b"S")
-		self.assertEqual(written[1], protocol.GenericCommand.ATTRIBUTE)
-
-		payload = written[4:]
-		# Empty value: `language` followed by separator and nothing
-		expected_payload = b"`language`"
-		self.assertEqual(payload, expected_payload)
+		self.assertEqual(
+			self.handler._serializer.deserialize(self.handler._dev.writes[0]),
+			{"type": "attribute_request", "attribute": "language"},
+		)
 
 	def test_request_remote_attribute_sets_pending(self):
 		"""requestRemoteAttribute marks the attribute request as pending."""

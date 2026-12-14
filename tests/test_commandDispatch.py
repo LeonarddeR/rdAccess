@@ -11,7 +11,7 @@ import unittest
 from lib import protocol
 from lib.protocol.messages import RdMessageType
 
-from tests._fakes import FakeHandlerBase, buildMessage, speakFrame
+from tests._fakes import FakeHandlerBase, buildMessage, speakLine
 
 # ATTRIBUTE_SEPARATOR is b"`" (0x60)
 _SEP = protocol.ATTRIBUTE_SEPARATOR
@@ -82,12 +82,12 @@ class TestCommandDispatchViaOnReceive(unittest.TestCase):
 
 	def test_speak_handler_called_once_with_correct_payload(self):
 		"""_onReceive routes SPEAK to the decorated handler with the decoded sequence."""
-		self.handler._onReceive(speakFrame(["hello"]))
+		self.handler._onReceive(speakLine(["hello"]))
 		self.assertEqual(self.handler.speak_calls, [["hello"]])
 
 	def test_speak_handler_called_once_not_multiple_times(self):
 		"""Each message produces exactly one handler invocation."""
-		self.handler._onReceive(speakFrame(["world"]))
+		self.handler._onReceive(speakLine(["world"]))
 		self.assertEqual(len(self.handler.speak_calls), 1)
 
 

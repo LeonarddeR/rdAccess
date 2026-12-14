@@ -24,6 +24,7 @@ This enables a user experience where managing a remote system feels as seamless 
 
 ### Version 3.0
 
+* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
 * The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
 
 ### Version 2.1.1

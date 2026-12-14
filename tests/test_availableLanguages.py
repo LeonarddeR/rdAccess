@@ -9,20 +9,9 @@ from __future__ import annotations
 import unittest
 
 from lib import protocol
-from lib.protocol import legacy
 from lib.protocol.speech import decodeAvailableLanguages, encodeAvailableLanguages
 
-from tests._fakes import FakeHandlerBase, buildMessage
-
-
-def _attrPush(attribute: str, value) -> bytes:
-	payload = (
-		protocol.ATTRIBUTE_SEPARATOR
-		+ attribute.encode("ASCII")
-		+ protocol.ATTRIBUTE_SEPARATOR
-		+ legacy.encodeAttributeValue(attribute, value)
-	)
-	return buildMessage(protocol.DriverType.SPEECH, protocol.GenericCommand.ATTRIBUTE, payload)
+from tests._fakes import FakeHandlerBase, attributeValueLine
 
 
 class AttributeNameTests(unittest.TestCase):
@@ -97,7 +86,9 @@ class ReceiverIntegrationTests(unittest.TestCase):
 		self.addCleanup(self.handler.terminate)
 
 	def test_push_stores_normalized_set(self):
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.AVAILABLE_LANGUAGES, ["nl", "de"]))
+		self.handler._onReceive(
+			attributeValueLine(protocol.SpeechAttribute.AVAILABLE_LANGUAGES, ["nl", "de"]),
+		)
 		value = self.handler._attributeValueProcessor.getValue(
 			protocol.SpeechAttribute.AVAILABLE_LANGUAGES,
 			fallBackToDefault=False,
@@ -112,7 +103,7 @@ class ReceiverIntegrationTests(unittest.TestCase):
 		self.assertEqual(value, {"en"})
 
 	def test_pushed_empty_value_stores_fallback(self):
-		self.handler._onReceive(_attrPush(protocol.SpeechAttribute.AVAILABLE_LANGUAGES, []))
+		self.handler._onReceive(attributeValueLine(protocol.SpeechAttribute.AVAILABLE_LANGUAGES, []))
 		value = self.handler._attributeValueProcessor.getValue(
 			protocol.SpeechAttribute.AVAILABLE_LANGUAGES,
 			fallBackToDefault=False,

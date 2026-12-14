@@ -49,13 +49,19 @@ Client-side detection of new pipes uses `directoryChanges.DirectoryWatcher` (Rea
 
 ### Protocol (`addon/lib/protocol/`)
 
-Dual-stack: two wire formats coexist on each pipe, negotiated automatically per connection.
+RDAccess 3.0 sends only JSON Lines (protocol v2). It reads the legacy frames an RDAccess 2.x peer opens a connection with, without decoding their values. RDAccess 1.x peers are not supported.
 
 **Protocol v2 (JSON Lines)** — modeled on NVDA core's `_remoteClient` protocol: one UTF-8 JSON object per `\n`-terminated line with a mandatory `"type"` field. Message types are `RdMessageType(StrEnum)` in `messages.py`; names/values mirror `RemoteMessageType` where semantics match (`speak`, `cancel`, `pause_speech`, `tone`, `wave`, `index`, `display`, `braille_input`, `protocol_version`, `ping`), plus RDAccess-specific `attribute_request`/`attribute_value`. `serializer.py` (`RdJSONSerializer`) encodes speech sequences byte-for-byte identically to `_remoteClient.serializer` (`[ClassName, __dict__]` pairs); RDAccess-specific values (DriverSetting family, VoiceInfo, GlobalGestureMap via `export()`/`update()`, `supportedCommands` class-name lists) extend the same convention with explicit per-attribute decode allowlists. Conformance tests (`tests/test_serializerConformance.py`) load `..\nvda\source\_remoteClient\{serializer,protocol}.py` by file path and fail when NVDA core drifts.
 
-**Protocol v1 (legacy, binary + pickle)** — `[driverType:1][command:1][payloadLen:2 LE][payload...]`; `driverType` ∈ `{S, B}`. All v1 byte formats live in `legacy.py`, which translates frames to/from the same value-based messages (`encode/decodeCommandPayload`, `encode/decodeAttributeValue`); pickled payloads pass through `_restrictedUnpickling.RestrictedUnpickler` only.
+**Legacy frames (v1)** — `[driverType:1][command:1][payloadLen:2 LE][payload...]`; `driverType` ∈ `{S, B}`. A 2.x peer sends legacy frames until it receives its first JSON line. `legacy.py` parses frame headers and attribute names only (`parseFrame`, `parseAttributePayload`). `_handleLegacyFrame` handles them:
 
-**Negotiation**: both sides push a `protocolVersion` attribute at connect (client on pipe connect, server after XON). Receive side sniffs the first byte per message (`{` = JSON line, driverType byte = legacy frame; `_onReceive`). Send side stays legacy until the peer is known to be ≥ v2 (explicit version, or any received JSON line), then flips (`_sendJson`) and emits a one-shot `protocol_version` message with a `channel` field validated against the pipe's channel. Old peers never answer the version push, so `defaultValue=1` keeps everything legacy. Legacy removal is planned for a later release.
+* An attribute request is answered in JSON.
+* A `protocolVersion` push identifies the peer.
+* A push of an attribute with a receiver is marked pending and requested again in JSON.
+* Any other frame from a peer that has not identified itself marks it as RDAccess 1.x (`_legacyOnlyPeer`). `_handleLegacyOnlyPeer` logs an error, and all later legacy frames from that peer are dropped.
+* Other frames are dropped.
+
+**Handshake**: both sides call `pushProtocolVersion` at connect (client on pipe connect, server after XON). It sends a `protocol_version` message with a `channel` field, validated against the pipe's channel. The receive side sniffs the first byte per message (`{` = JSON line, driverType byte = legacy frame; `_onReceive`). A JSON line or a legacy `protocolVersion` push sets `_peerIdentified`. The server driver waits for both XON and `_peerIdentified` before it accepts a port, so an RDAccess 1.x client fails the wait after `timeout * 3`. A failed wait closes `_dev` before the next port.
 
 `RemoteProtocolHandler` (in `protocol/__init__.py`) is the abstract base, used by both driver classes (server side) and handler classes (client side). All dispatch funnels through `_handleMessage(messageType, kwargs)` → `_commandHandlerStore`; the built-in message types (`attribute_request`/`attribute_value`/`protocol_version`/`ping`) are ordinary `@commandHandler` methods on the base, so subclasses can override any message type through the same registry. Sends go through `sendMessage(messageType, **payload)`. Three decorator-driven registries are populated at `__new__` time by introspecting the class:
 

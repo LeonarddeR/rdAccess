@@ -70,14 +70,8 @@ class SendMessageThreadSafetyTests(unittest.TestCase):
 	def test_jsonWritesAreSerializedAcrossThreads(self):
 		handler = FakeHandlerBase()
 		handler._dev = _ConcurrencyProbeIo()
-		handler._sendJson = True
 		self._assertSerialized(handler)
-
-	def test_legacyWritesAreSerializedAcrossThreads(self):
-		handler = FakeHandlerBase()
-		handler._dev = _ConcurrencyProbeIo()
-		self.assertFalse(handler._sendJson)
-		self._assertSerialized(handler)
+		self.assertTrue(all(written.startswith(b"{") for written in handler._dev.writes))
 
 
 if __name__ == "__main__":

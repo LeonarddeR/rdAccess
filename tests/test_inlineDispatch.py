@@ -17,7 +17,7 @@ from typing import Any
 from lib import protocol
 from lib.protocol.messages import RdMessageType
 
-from tests._fakes import FakeIo, buildMessage, speakFrame
+from tests._fakes import FakeIo
 
 DISPATCH_TIMEOUT = 2.0
 
@@ -73,26 +73,12 @@ class InlineDispatchTests(unittest.TestCase):
 		self.handler._onReceive(b'{"type": "speak", "sequence": ["hello"]}\n')
 		self._assertHandledOnCallingThread(self.handler.speakHandled, self.handler.speakThreads)
 
-	def test_legacyFrameIsHandledOnTheReceivingThread(self):
-		self.handler._onReceive(speakFrame(["hello"]))
-		self._assertHandledOnCallingThread(self.handler.speakHandled, self.handler.speakThreads)
-
 	def test_attributeUpdateCallbackRunsOnTheSettingThread(self):
 		self.handler._attributeValueProcessor(PROBE_ATTRIBUTE, 42)
 		self._assertHandledOnCallingThread(self.handler.callbackRan, self.handler.callbackThreads)
 
 	def test_jsonHandlerErrorDoesNotDropSubsequentMessages(self):
 		chunk = b'{"type": "cancel"}\n{"type": "speak", "sequence": ["after error"]}\n'
-		self.handler._onReceive(chunk)
-		self.assertEqual(len(self.handler.speakThreads), 1)
-
-	def test_legacyHandlerErrorDoesNotDropSubsequentFrames(self):
-		command, payload = protocol.legacy.encodeCommandPayload(
-			protocol.DriverType.SPEECH,
-			RdMessageType.CANCEL,
-			{},
-		)
-		chunk = buildMessage(protocol.DriverType.SPEECH, command, payload) + speakFrame(["after error"])
 		self.handler._onReceive(chunk)
 		self.assertEqual(len(self.handler.speakThreads), 1)
 

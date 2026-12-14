@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import typing
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 
 from speech.commands import BaseCallbackCommand, IndexCommand
 
@@ -13,15 +13,6 @@ if typing.TYPE_CHECKING:
 	from collections.abc import Callable, Iterable, Set as AbstractSet
 
 	from speech.types import SpeechSequence
-
-
-class SpeechCommand(IntEnum):
-	SPEAK = ord(b"S")
-	CANCEL = ord(b"C")
-	PAUSE = ord(b"P")
-	INDEX_REACHED = ord(b"x")
-	BEEP = ord(b"B")
-	PLAY_WAVE_FILE = ord(b"W")
 
 
 class SpeechAttribute(StrEnum):

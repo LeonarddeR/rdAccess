@@ -22,7 +22,7 @@ from hwIo.base import IoBase
 from logHandler import log
 
 from . import legacy
-from .braille import BrailleAttribute, BrailleCommand
+from .braille import BrailleAttribute
 from .legacy import ATTRIBUTE_SEPARATOR, GenericCommand
 from .messages import (
 	CHANNEL_NAMES,
@@ -34,7 +34,7 @@ from .messages import (
 	RdMessageType,
 )
 from .serializer import RdJSONSerializer
-from .speech import SpeechAttribute, SpeechCommand
+from .speech import SpeechAttribute
 
 __all__ = [
 	"ATTRIBUTE_SEPARATOR",
@@ -45,7 +45,6 @@ __all__ = [
 	"AttributeReceiver",
 	"AttributeT",
 	"BrailleAttribute",
-	"BrailleCommand",
 	"DriverType",
 	"GenericAttribute",
 	"GenericCommand",
@@ -53,7 +52,6 @@ __all__ = [
 	"RdMessageType",
 	"RemoteProtocolHandler",
 	"SpeechAttribute",
-	"SpeechCommand",
 	"attributeReceiver",
 	"attributeSender",
 	"commandHandler",
@@ -412,6 +410,10 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 	_dev: IoTypeT
 	driverType: DriverType
 	_receiveBuffer: bytes
+	_peerIdentified: bool
+	"""Whether the peer sent a ``protocolVersion`` push or a JSON line."""
+	_legacyOnlyPeer: bool
+	"""Whether the peer only speaks the legacy protocol of RDAccess 1.x."""
 	_commandHandlerStore: CommandHandlerStore
 	_attributeSenderStore: AttributeSenderStore
 	_attributeValueProcessor: AttributeValueProcessor
@@ -419,7 +421,6 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 	cachePropertiesByDefault = True
 	# Stateless, so shared by all handlers.
 	_serializer: RdJSONSerializer = RdJSONSerializer()
-	_sendJson: bool = False
 
 	def __new__(cls, *args, **kwargs):
 		self = super().__new__(cls, *args, **kwargs)
@@ -443,6 +444,8 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 	def __init__(self):
 		super().__init__()
 		self._receiveBuffer = b""
+		self._peerIdentified = False
+		self._legacyOnlyPeer = False
 		self._sendLock = threading.Lock()
 
 	def terminate(self):
@@ -499,8 +502,39 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 		return rest
 
 	def _handleLegacyFrame(self, command: int, payload: bytes):
-		messageType, kwargs = legacy.decodeCommandPayload(self.driverType, command, payload)
-		self._handleMessage(messageType, kwargs)
+		"""Handle a legacy frame without decoding its value.
+
+		An attribute request is answered in JSON.
+		A ``protocolVersion`` push identifies the peer.
+		Any other frame from a peer that has not identified itself marks the peer as legacy-only.
+		All legacy frames from a legacy-only peer are dropped.
+		A pushed attribute is requested again in JSON, even while a request for it is pending.
+		Other frames are dropped.
+		"""
+		if self._legacyOnlyPeer:
+			log.debug(f"Dropping legacy frame with command {command!r} from legacy-only peer on {self!r}")
+			return
+		attribute: AttributeT | None = None
+		if command == GenericCommand.ATTRIBUTE:
+			attribute, hasValue = legacy.parseAttributePayload(payload)
+			if not hasValue:
+				self._handleMessage(RdMessageType.ATTRIBUTE_REQUEST, {"attribute": attribute})
+				return
+			if attribute == GenericAttribute.PROTOCOL_VERSION:
+				self._peerIdentified = True
+				return
+		if not self._peerIdentified:
+			self._legacyOnlyPeer = True
+			self._handleLegacyOnlyPeer()
+		elif attribute is not None and self._attributeValueProcessor.isAttributeSupported(attribute):
+			self._attributeValueProcessor.setAttributeRequestPending(attribute)
+			self.sendMessage(RdMessageType.ATTRIBUTE_REQUEST, attribute=attribute)
+		else:
+			log.debug(f"Dropping legacy frame with command {command!r} on {self!r}")
+
+	def _handleLegacyOnlyPeer(self):
+		"""Called once when the peer turns out to speak only the legacy protocol."""
+		log.error(f"Peer runs RDAccess 1.x, which is not supported, on {self!r}")
 
 	def _handleJsonLine(self, line: bytes):
 		try:
@@ -511,9 +545,7 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 		if not isinstance(obj, dict):
 			log.error(f"Incoming JSON line is not an object: {line!r}")
 			return
-		# A peer that speaks JSON is at least version 2, whether or not its
-		# protocol_version message has arrived yet.
-		self._notePeerProtocolVersion(PROTOCOL_VERSION)
+		self._peerIdentified = True
 		typeValue = obj.pop("type", None)
 		try:
 			messageType = RdMessageType(typeValue)
@@ -543,56 +575,24 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 		if channel is not None and channel != CHANNEL_NAMES[self.driverType]:
 			log.error(f"Protocol version message for unexpected channel {channel!r} on {self!r}")
 			return
-		self._notePeerProtocolVersion(version)
+		log.debug(f"Peer speaks protocol version {version} on {self!r}")
 
-	def _notePeerProtocolVersion(self, version: int):
-		if version > self._peerProtocolVersion:
-			self._attributeValueProcessor.setValue(GenericAttribute.PROTOCOL_VERSION, version)
+	_incoming_protocolVersion = AttributeReceiver(GenericAttribute.PROTOCOL_VERSION)
 
-	@property
-	def _peerProtocolVersion(self) -> int:
-		return self._attributeValueProcessor.getValue(
-			GenericAttribute.PROTOCOL_VERSION,
-			fallBackToDefault=True,
-		)
-
-	@attributeSender(GenericAttribute.PROTOCOL_VERSION)
-	def _outgoing_protocolVersion(self) -> int:
-		return PROTOCOL_VERSION
-
-	@attributeReceiver(GenericAttribute.PROTOCOL_VERSION, defaultValue=1)
-	def _incoming_protocolVersion(self, value: int) -> int:
-		return max(value, self._peerProtocolVersion)
-
-	@_incoming_protocolVersion.updateCallback
-	def _post_protocolVersion(self, _attribute: AttributeT, value: int):
-		self._handlePeerProtocolVersionChange(value)
-
-	def _handlePeerProtocolVersionChange(self, version: int):
-		if version < PROTOCOL_VERSION or self._sendJson:
-			return
-		log.debug(f"Peer speaks protocol version {version}, switching to JSON Lines on {self!r}")
-		self._sendJson = True
+	def pushProtocolVersion(self):
+		"""Send our protocol version to the peer; call once when a connection is established."""
 		self.sendMessage(
 			RdMessageType.PROTOCOL_VERSION,
 			version=PROTOCOL_VERSION,
 			channel=CHANNEL_NAMES[self.driverType],
 		)
 
-	def pushProtocolVersion(self):
-		"""Push our protocol version to the peer; call once when a connection is established."""
-		self._attributeSenderStore(GenericAttribute.PROTOCOL_VERSION)
-
 	@abstractmethod
 	def _incoming_setting(self, attribute: AttributeT, value: Any):
 		raise NotImplementedError
 
 	def sendMessage(self, messageType: RdMessageType, **payload: Any):
-		if self._sendJson:
-			data = self._serializer.serialize(type=messageType, **payload)
-		else:
-			command, commandPayload = legacy.encodeCommandPayload(self.driverType, messageType, payload)
-			data = legacy.packFrame(self.driverType, command, commandPayload)
+		data = self._serializer.serialize(type=messageType, **payload)
 		# IoBase.write reuses a single OVERLAPPED structure per device and byte-mode
 		# channels give no message atomicity, so writes from concurrent threads
 		# (main thread, IO thread, braille background thread) must be serialized.

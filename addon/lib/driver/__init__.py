@@ -81,9 +81,10 @@ class RemoteDriver(protocol.RemoteProtocolHandler, driverHandler.Driver):
 			except OSError:
 				log.debugWarning("", exc_info=True)
 				continue
-			# Wait for RdPipe at the other end to send a XON
-			if self._safeWait(lambda: self._connected, self.timeout * 3):
+			# Wait for XON from RdPipe and for the peer to identify itself.
+			if self._safeWait(lambda: self._connected and self._peerIdentified, self.timeout * 3):
 				break
+			self._dev.close()
 		else:
 			raise RuntimeError("No remote device found")
 
