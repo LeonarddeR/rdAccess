@@ -2,7 +2,7 @@
 
 * 作者： [Leonard de Ruijter][1]
 * 下载[最新稳定版][2]
-* NVDA兼容性：2026.1及更高版本
+* NVDA compatibility: 2026.3 and later
 
 RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVDA 添加了对 Microsoft 远程桌面、Citrix、Parallels RAS 或 VMware Horizon 远程会话的支持。
 当在客户端和服务器上的 NVDA 中都安装此插件后，服务器上生成的语音和盲文将在客户端计算机上读出和（通过盲文点显器）显示。
@@ -21,6 +21,18 @@ RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVD
 * 能够在不离开远程会话的情况下控制特定的语音合成器和盲文点显器设置
 
 ## 更新日志
+
+### Version 3.0
+
+* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
+* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
+* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+
+### Version 2.1.1
+
+* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
+* Updated RD Pipe dependency to version 1.2.1.
+* Updated translations.
 
 ### 2.1 版
 
@@ -147,7 +159,6 @@ RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVD
 当在客户端启用此选项时，这些反馈回的大写锁定键按下操作将不再切换客户端上的大写锁定状态。
 当在服务器端启用此选项时，服务器会将其大写锁定状态报告给客户端，客户端将在远程会话失去焦点时立即应用该状态。
 为确保正确行为，此选项需要在客户端和服务器端均启用；默认情况下，两端均处于启用状态。
-在客户端，此选项需要 NVDA 2026.3 或更高版本；服务器端适用于插件支持的所有 NVDA 版本。
 
 请注意，当远程桌面会话窗口处于焦点时，由其他软件（如 NVDA 远程访问）发送的大写锁定键按下操作在客户端同样会被抑制。
 

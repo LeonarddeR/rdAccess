@@ -2,7 +2,7 @@
 
 * Authors: [Leonard de Ruijter][1]
 * Download [latest stable version][2]
-* NVDA uyumluluğu: 2026.1 ve üzeri
+* NVDA compatibility: 2026.3 and later
 
 RDAccess eklentisi (Uzak Masaüstü Erişilebilirliği), NVDA'ya Microsoft Uzak Masaüstü, Citrix, Parallels RAS veya VMware Horizon uzak oturumları için destek ekler.
 NVDA'da hem istemciye hem de sunucuya yüklendiğinde, sunucuda oluşturulan konuşma ve braille, istemci makinede braille olarak konuşulacak ve görüntülenecektir.
@@ -21,6 +21,18 @@ Bu, uzak bir sistemi yönetmenin, yerel sistemi çalıştırmak kadar kusursuz h
 * Uzak oturumdan ayrılmadan belirli sentezleyici ve braille ekran ayarlarını kontrol edebilme
 
 ## Changelog
+
+### Version 3.0
+
+* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
+* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
+* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+
+### Version 2.1.1
+
+* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
+* Updated RD Pipe dependency to version 1.2.1.
+* Updated translations.
 
 ### Sürüm 2.1
 
@@ -147,7 +159,6 @@ Hem istemci hem de sunucu, NVDA'yı Büyük harf kilidi tuşuyla birlikte çalı
 İstemcide bu seçenek etkinleştirildiğinde, geri beslenen bu Büyük harf kilidi tuş vuruşları artık istemcideki Büyük harf kilidi özelliğini açıp kapatmaz.
 Sunucuda etkinleştirildiğinde, sunucu büyük harf kilidi durumunu istemciye bildirir ve uzak oturum odağı kaybettiğinde istemci bu durumu uygular.
 Doğru davranış için bu seçeneğin hem istemcide hem de sunucuda etkinleştirilmesi gerekir; her ikisinde de varsayılan olarak etkindir.
-İstemci tarafında bu seçenek NVDA 2026.3 veya daha yeni bir sürüm gerektirir; sunucu tarafı ise eklentinin desteklediği her NVDA sürümüyle çalışır.
 
 Uzak masaüstü oturum penceresi odaklanmış haldeyken, NVDA Uzaktan Erişim gibi diğer yazılımlar tarafından gönderilen Büyük harf kilidi tuş vuruşlarının istemci tarafında da engellendiğini unutmayın.
 
@@ -271,15 +282,15 @@ Bir sorunu bildirmek veya katkıda bulunmak için [Github'daki sorunlar sayfası
 Bu eklenti, uzak masaüstü istemci desteğini destekleyen, Rust'ta yazılmış bir kitaplık olan [RD Pipe][5]'a dayanır.
 RD Pipe, bu eklentinin bir parçası olarak [GNU Affero Genel Kamu Lisansı'nın 3. sürümü] koşulları kapsamında yeniden dağıtılmaktadır.
 
-## Related Projects
+## İlgili Projeler
 
-[nvda-rdp-linux][7] brings RDAccess to Linux, on both sides of a remote desktop connection:
+[nvda-rdp-linux][7] uzak masaüstü bağlantısının her iki tarafında da Linux'a RDAccess getiriyor:
 
-* On a Linux client using FreeRDP or Remmina, you get the speech and braille of NVDA on a Windows remote system.
-* On a Linux server running GNOME, Orca's speech and braille go to NVDA with RDAccess on a Windows client.
+* FreeRDP veya Remmina kullanan bir Linux istemcisinde, Windows tabanlı uzak bir sistemde NVDA'nın konuşma ve Braille alfabesi özelliklerine erişebilirsiniz.
+* GNOME işletim sistemiyle çalışan bir Linux sunucusunda, Orca'nın konuşma ve Braille alfabesi, Windows istemcisindeki RDAccess aracılığıyla NVDA'ya iletilir.
 
-This experimental project is maintained independently of RDAccess.
-Report issues with it on its own issue tracker.
+Bu deneysel proje, RDAccess'ten bağımsız olarak sürdürülmektedir.
+Bu konuyla ilgili sorunları kendi sorun takip sisteminde bildirin.
 
 [1]: https://github.com/leonardder/
 

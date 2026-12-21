@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nvdaaddons\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-11-23 04:25+0000\n"
-"PO-Revision-Date: 2026-12-14 09:58\n"
+"POT-Creation-Date: 2026-12-21 02:55+0000\n"
+"PO-Revision-Date: 2026-12-21 02:57\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
 "Language: de_DE\n"
@@ -141,30 +141,30 @@ msgid "Error"
 msgstr "Fehler"
 
 #. Translators: Translation of the connection type in connection messages
-#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:90
+#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:89
 msgctxt "connection type"
 msgid "speech"
 msgstr "Sprach"
 
 #. Translators: Translation of the connection type in connection messages
-#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:93
+#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:92
 msgctxt "connection type"
 msgid "braille"
 msgstr "Braille"
 
 #. Translators: Translation of the connection status in connection messages.
-#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:97
+#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:96
 msgid "connected"
 msgstr "verbunden"
 
 #. Translators: Translation of the connection status in connection messages.
-#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:100
+#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:99
 msgid "disconnected"
 msgstr "getrennt"
 
 #. Translators: Translation of the connection message.
 #. (E.g. "Remote braille/speech  connected/disconnected")
-#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:104
+#: addon\globalPlugins\rdAccess\handlers\_remoteHandler.py:103
 msgid "Remote {} {}"
 msgstr "Remote {} {}"
 

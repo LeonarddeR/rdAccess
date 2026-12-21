@@ -2,7 +2,7 @@
 
 * Nivîskar: [Leonard de Ruijter][1]
 * Dakêşana [guhertoya herî dawî ya aram] [2]
-* Lihevhatina NVDA: 2026.1 û paşê
+* NVDA compatibility: 2026.3 and later
 
 Pêveka RDAccess (Remote Desktop Gihîştinî) piştgirîyê ji bo danişînên dûr ên Microsoft Remote Desktop, Citrix, Parallels RAS, an VMware Horizon li NVDA zêde dike.
 Dema ku di NVDA de hem li ser xerîdar û hem jî li ser serverê were sazkirin, axaftin û braille-a li ser serverê hatî çêkirin dê li ser makîneya xerîdar bi braille were axaftin û xuyang kirin.
@@ -21,6 +21,18 @@ Ev ezmûnek bikarhêner peyda dike ku tê de birêvebirina pergalek ji dûr ve b
 * Şîyana kontrolkirina mîhengên taybetî yên sentezator û dîmendera braille bêyî derketina ji danişîna dûr
 
 ## Guhertinname
+
+### Version 3.0
+
+* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
+* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
+* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+
+### Version 2.1.1
+
+* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
+* Updated RD Pipe dependency to version 1.2.1.
+* Updated translations.
 
 ### Version 2.1
 
@@ -147,7 +159,6 @@ When both the client and the server run NVDA with caps lock as an NVDA modifier 
 When this option is enabled on the client, these fed back caps lock presses no longer toggle caps lock on the client.
 Dema ku li ser serverê çalak be, server rewşa caps lock-a xwe ji xerîdar re radigihîne, ku ew jî wê gava ku danişîna dûr balê winda dike, bicîh tîne.
 Ji bo tevgereke rast, divê ev vebijêrk hem li ser xerîdar û hem jî li ser serverê çalak be; ew bi xwerû li ser herduyan jî çalak e.
-On the client, this option requires NVDA 2026.3 or later; the server side works with every NVDA version supported by the add-on.
 
 Note that while a remote desktop session window has focus, caps lock presses sent by other software, such as NVDA Remote Access, are suppressed on the client as well.
 

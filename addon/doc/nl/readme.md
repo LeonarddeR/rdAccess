@@ -2,7 +2,7 @@
 
 * Auteurs: [Leonard de Ruijter][1]
 * Download de [nieuwste stabiele versie][2]
-* NVDA-compatibiliteit: 2026.1 en nieuwer
+* NVDA compatibility: 2026.3 and later
 
 De RDAccess-add-on (Toegankelijkheid van extern bureaublad) voegt ondersteuning toe aan NVDA voor externe sessies via Microsoft Remote Desktop, Citrix, Parallels RAS of VMware Horizon.
 Wanneer de add-on in NVDA op zowel de client als de server is geïnstalleerd, worden spraak en braille die op de server worden gegenereerd, uitgesproken en in braille weergegeven op de clientcomputer.
@@ -21,6 +21,18 @@ Dit maakt een gebruikerservaring mogelijk waarbij het beheren van een systeem op
 * Mogelijkheid om specifieke synthesizer- en brailleleesregelinstellingen te bedienen zonder de externe sessie te verlaten
 
 ## Wijzigingen
+
+### Version 3.0
+
+* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
+* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
+* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+
+### Version 2.1.1
+
+* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
+* Updated RD Pipe dependency to version 1.2.1.
+* Updated translations.
 
 ### Version 2.1
 
@@ -147,7 +159,6 @@ Wanneer zowel de client als de server NVDA gebruiken met Caps Lock als NVDA-toet
 Wanneer deze optie op de client is ingeschakeld, zullen deze Caps Lock-aanslagen de Caps Lock-functie op de client niet langer in- of uitschakelen.
 Wanneer deze optie op de server is ingeschakeld, meldt de server zijn Caps Lock-status aan de client, die deze toepast zodra de externe sessie de focus verliest.
 Voor een correcte werking moet deze optie op zowel de client als de server zijn ingeschakeld; standaard is dat op beide het geval.
-Aan de clientzijde vereist deze optie NVDA 2026.3 of later; aan de serverzijde werkt het met elke NVDA-versie die door de add-on wordt ondersteund.
 
 Houd er rekening mee dat zolang een venster van een externe bureaubladsessie actief is, het indrukken van de Caps Lock-toets door andere software, zoals NVDA externe toegang, ook op de client wordt onderdrukt.
 
