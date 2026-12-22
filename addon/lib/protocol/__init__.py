@@ -674,12 +674,12 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 	def _queueFunctionOnMainThread(self, func, *args, **kwargs):
 		@wraps(func)
 		def wrapper(*args, **kwargs):
-			log.debug(f"Executing {func!r}({args!r}, {kwargs!r}) on main thread")
+			log.debug(f"Executing {func.__qualname__}({args!r}, {kwargs!r}) on main thread")
 			try:
 				func(*args, **kwargs)
 			except Exception:
 				log.debug(
-					f"Error executing {func!r}({args!r}, {kwargs!r}) on main thread",
+					f"Error executing {func.__qualname__}({args!r}, {kwargs!r}) on main thread",
 					exc_info=True,
 				)
 

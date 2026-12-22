@@ -161,6 +161,28 @@ class TestQueueFunctionOnMainThread(unittest.TestCase):
 		except Exception as exc:  # noqa: BLE001
 			self.fail(f"pumpAll() raised unexpectedly: {exc}")
 
+	def test_owner_repr_is_not_used(self):
+		"""A queued method runs, and its errors are contained, when the repr of its owner raises."""
+		calls: list[str] = []
+
+		class _Owner:
+			def __repr__(self):
+				raise OSError("intentional repr error")
+
+			def succeed(self):
+				calls.append("succeed")
+
+			def fail(self):
+				calls.append("fail")
+				raise RuntimeError("intentional error")
+
+		owner = _Owner()
+		for func in (owner.succeed, owner.fail):
+			with self.subTest(func=func.__name__):
+				self.handler._queueFunctionOnMainThread(func)
+				queueHandler.pumpAll()
+				self.assertEqual(calls.pop(), func.__name__)
+
 
 if __name__ == "__main__":
 	unittest.main()
