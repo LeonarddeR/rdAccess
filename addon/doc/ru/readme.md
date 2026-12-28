@@ -2,7 +2,7 @@
 
 * Авторы: [Leonard de Ruijter][1]
 * Загрузить [последнюю стабильную версию][2]
-* NVDA compatibility: 2026.3 and later
+* Совместимость с NVDA: 2026.3 и выше
 
 Дополгнение RDAccess (Удаленный доступ к рабочему столу) добавляет поддержку удалённых сеансов Microsoft Remote Desktop, Citrix, Parallels RAS или VMware Horizon в NVDA.
 При установке NVDA как на клиентском, так и на серверном компьютере, речь и брайль, генерируемые на сервере, будут воспроизводиться и отображаться по брайлю на клиентском компьютере.
@@ -22,17 +22,17 @@
 
 ## Журнал изменений
 
-### Version 3.0
+### Версия 3.0
 
-* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
-* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
-* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+* RDAccess 3.0 больше не работает с RDAccess 1.x на другом конце соединения. Он по-прежнему работает с RDAccess 2.0 и выше. Это соответствует [удалению pickle из NVDA](https://github.com/nvaccess/nvda/issues/19744).
+* Минимальная совместимая версия NVDA теперь 2026.3. Поддержка более ранних версий удалена.
+* Жесты Брайля, обращающиеся к нескольким ячейкам, например, одновременное нажатие двух клавиш маршрутизации, теперь передаются на сервер в полном объёме.
 
-### Version 2.1.1
+### Версия 2.1.1
 
-* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
-* Updated RD Pipe dependency to version 1.2.1.
-* Updated translations.
+* Начиная с версии 3, RDAccess на стороне клиента больше не будет совместим с версией 1 на сервере, и наоборот. Это соответствует [удалению pickle в NVDA](https://github.com/nvaccess/nvda/issues/19744). Версия 2.x - единственная версия, совместимая с обоими протоколами.
+* Зависимость RD Pipe обновлена до версии 1.2.1.
+* Обновлены переводы.
 
 ### Версия 2.1
 

@@ -2,7 +2,7 @@
 
 * Authors: [Leonard de Ruijter][1]
 * Download [latest stable version][2]
-* NVDA compatibility: 2026.3 and later
+* NVDA uyumluluğu: 2026.3 ve sonrası
 
 RDAccess eklentisi (Uzak Masaüstü Erişilebilirliği), NVDA'ya Microsoft Uzak Masaüstü, Citrix, Parallels RAS veya VMware Horizon uzak oturumları için destek ekler.
 NVDA'da hem istemciye hem de sunucuya yüklendiğinde, sunucuda oluşturulan konuşma ve braille, istemci makinede braille olarak konuşulacak ve görüntülenecektir.
@@ -22,17 +22,17 @@ Bu, uzak bir sistemi yönetmenin, yerel sistemi çalıştırmak kadar kusursuz h
 
 ## Changelog
 
-### Version 3.0
+### Sürüm 3.0
 
-* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
-* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
-* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+* Uzak Masaüstü Erişimi 3.0 artık bağlantının diğer ucundaki Uzak Masaüstü Erişimi 1.x ile çalışmıyor. Ancak Uzak Masaüstü Erişimi 2.0 ve sonraki sürümlerle çalışmaya devam ediyor. Bu durum, [NVDA'nın pickle'ı kaldırmasıyla](https://github.com/nvaccess/nvda/issues/19744) uyumludur.
+* Uyumlu minimum NVDA sürümü artık 2026.3. Daha önceki sürümler için destek kaldırıldı.
+* İki yönlendirme tuşuna aynı anda basmak gibi birden fazla hücreyi hedefleyen Braille hareketleri artık sunucuya eksiksiz olarak ulaşıyor.
 
-### Version 2.1.1
+### Sürüm 2.1.1
 
-* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
-* Updated RD Pipe dependency to version 1.2.1.
-* Updated translations.
+* 3. sürümden itibaren, istemcideki RDAccess, sunucudaki 1. sürümle artık uyumlu olmayacak ve bunun tersi de geçerli olacak. Bu, [NVDA'nın pickle'ı kaldırması](https://github.com/nvaccess/nvda/issues/19744) ile uyumludur. 2.x sürümü, her iki protokolle de uyumlu olan tek sürümdür.
+* RD Pipe bağımlılığı 1.2.1 sürümüne güncellendi.
+* Çeviriler güncellendi.
 
 ### Sürüm 2.1
 

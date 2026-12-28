@@ -2,7 +2,7 @@
 
 * 作者： [Leonard de Ruijter][1]
 * 下载[最新稳定版][2]
-* NVDA compatibility: 2026.3 and later
+* NVDA 兼容性：2026.3 及更高版本
 
 RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVDA 添加了对 Microsoft 远程桌面、Citrix、Parallels RAS 或 VMware Horizon 远程会话的支持。
 当在客户端和服务器上的 NVDA 中都安装此插件后，服务器上生成的语音和盲文将在客户端计算机上读出和（通过盲文点显器）显示。
@@ -22,17 +22,17 @@ RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVD
 
 ## 更新日志
 
-### Version 3.0
+### 3.0 版
 
-* RDAccess 3.0 no longer works with RDAccess 1.x on the other end of the connection. It still works with RDAccess 2.0 and later. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744).
-* The minimum compatible NVDA version is now 2026.3. Removed support for earlier versions.
-* Braille gestures that address several cells, such as two routing keys pressed together, now reach the server in full.
+* RDAccess 3.0 不再与连接另一端的 RDAccess 1.x 兼容。仍可与 RDAccess 2.0 及更高版本配合使用。这与 [NVDA 移除 pickle](https://github.com/nvaccess/nvda/issues/19744) 的做法一致。
+* 最低兼容的 NVDA 版本现为 2026.3。已移除对更早版本的支持。
+* 涉及多个盲文单元的盲文手势（例如同时按下两个定位键）现在会完整地传递到服务器。
 
-### Version 2.1.1
+### 2.1.1 版
 
-* Starting with version 3, RDAccess on the client will no longer be compatible with version 1 on the server, and vice versa. This is in line with [NVDA's removal of pickle](https://github.com/nvaccess/nvda/issues/19744). Version 2.x is the only version that is compatible with both protocols.
-* Updated RD Pipe dependency to version 1.2.1.
-* Updated translations.
+* 从版本 3 开始，客户端上的 RDAccess 将不再与服务器上的版本 1 兼容，反之亦然。这与 [NVDA 移除 pickle](https://github.com/nvaccess/nvda/issues/19744) 的做法一致。版本 2.x 是唯一同时兼容两种协议的版本。
+* 将 RD Pipe 依赖项更新到版本 1.2.1。
+* 更新翻译。
 
 ### 2.1 版
 
@@ -282,15 +282,15 @@ RDAccess 插件（Remote Desktop Accessibility，远程桌面无障碍）为 NVD
 此插件依赖于[RD Pipe][4]，这是一个用 Rust 编写的库，为远程桌面客户端提供支持。
 RD Pipe 作为此插件的一部分，根据[GNU Affero 通用公共许可证第 3 版][5]的条款进行再分发。
 
-## Related Projects
+## 相关项目
 
-[nvda-rdp-linux][7] brings RDAccess to Linux, on both sides of a remote desktop connection:
+[nvda-rdp-linux][7] 将 RDAccess 引入 Linux，可在远程桌面连接的两端使用：
 
-* On a Linux client using FreeRDP or Remmina, you get the speech and braille of NVDA on a Windows remote system.
-* On a Linux server running GNOME, Orca's speech and braille go to NVDA with RDAccess on a Windows client.
+* 在使用 FreeRDP 或 Remmina 的 Linux 客户端上，您可获取远程 Windows 系统上 NVDA 的语音和盲文输出。
+* 在运行 GNOME 的 Linux 服务器上，Orca 的语音和盲文会通过 Windows 客户端上的 RDAccess 传输到 NVDA。
 
-This experimental project is maintained independently of RDAccess.
-Report issues with it on its own issue tracker.
+此实验性项目独立于 RDAccess 进行维护。
+请在其独立的 issue tracker 中报告相关 issue。
 
 [1]: https://github.com/leonardder/
 
