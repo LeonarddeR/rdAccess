@@ -25,10 +25,13 @@ from ctypes.wintypes import DWORD, HANDLE, LPCWSTR
 import winKernel
 from hwIo.ioThread import IoThread
 from lib.ioBase import OverlappedIoBase
+from lib.namedPipe import NamedPipeClient
 from lib.nvdaCompat import GENERIC_READ, GENERIC_WRITE
 from serial.win32 import FILE_FLAG_OVERLAPPED, CreateFile
 
 PIPE_ACCESS_DUPLEX = 0x00000003
+PIPE_TYPE_BYTE = 0x00000000
+PIPE_TYPE_MESSAGE = 0x00000004
 PIPE_BUFFER_SIZE = 1024
 #: Large enough that the peer's inbound buffer cannot absorb it, so the write must pend.
 PAYLOAD_SIZE = 256 * 1024
@@ -72,12 +75,14 @@ def _transferredBytes(fileHandle: int, overlapped) -> int:
 class OverlappedIoTestCase(unittest.TestCase):
 	"""Base providing a connected pipe pair, an IO thread and a scripted peer."""
 
+	pipeType = PIPE_TYPE_BYTE
+
 	def setUp(self):
 		self.pipeName = _uniquePipeName()
 		self.serverHandle = _kernel32.CreateNamedPipeW(
 			self.pipeName,
 			PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
-			0,  # byte type, byte read mode, blocking
+			self.pipeType,  # byte read mode, blocking
 			1,  # a single instance
 			PIPE_BUFFER_SIZE,
 			PIPE_BUFFER_SIZE,
@@ -294,8 +299,6 @@ class DeviceWiringTests(unittest.TestCase):
 	"""The devices RDAccess opens must go through the overlapped-aware base."""
 
 	def test_namedPipeClientUsesOverlappedIo(self):
-		from lib.namedPipe import NamedPipeClient
-
 		self.assertTrue(issubclass(NamedPipeClient, OverlappedIoBase))
 
 	def test_wtsVirtualChannelUsesOverlappedIo(self):
@@ -307,6 +310,20 @@ class DeviceWiringTests(unittest.TestCase):
 		from lib.wtsVirtualChannel import WTSVirtualChannel
 
 		self.assertIs(WTSVirtualChannel._read, OverlappedIoBase._syncRead)
+
+
+class BytePipeClientTests(OverlappedIoTestCase):
+	def test_isNoMessagePipe(self):
+		self.dev = NamedPipeClient(self.pipeName, self._defaultOnReceive, ioThread=self.ioThread)
+		self.assertFalse(self.dev.isMessagePipe)
+
+
+class MessagePipeClientTests(OverlappedIoTestCase):
+	pipeType = PIPE_TYPE_MESSAGE
+
+	def test_isMessagePipe(self):
+		self.dev = NamedPipeClient(self.pipeName, self._defaultOnReceive, ioThread=self.ioThread)
+		self.assertTrue(self.dev.isMessagePipe)
 
 
 class CloseTests(OverlappedIoTestCase):
