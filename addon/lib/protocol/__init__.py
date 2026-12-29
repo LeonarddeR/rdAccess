@@ -521,7 +521,7 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 				self._handleMessage(RdMessageType.ATTRIBUTE_REQUEST, {"attribute": attribute})
 				return
 			if attribute == GenericAttribute.PROTOCOL_VERSION:
-				self._peerIdentified = True
+				self._setPeerIdentified()
 				return
 		if not self._peerIdentified:
 			self._legacyOnlyPeer = True
@@ -531,6 +531,14 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 			self.sendMessage(RdMessageType.ATTRIBUTE_REQUEST, attribute=attribute)
 		else:
 			log.debug(f"Dropping legacy frame with command {command!r} on {self!r}")
+
+	def _setPeerIdentified(self):
+		if not self._peerIdentified:
+			self._handlePeerIdentified()
+			self._peerIdentified = True
+
+	def _handlePeerIdentified(self):
+		"""Called once when the peer identifies itself, before its message is dispatched."""
 
 	def _handleLegacyOnlyPeer(self):
 		"""Called once when the peer turns out to speak only the legacy protocol."""
@@ -545,7 +553,7 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 		if not isinstance(obj, dict):
 			log.error(f"Incoming JSON line is not an object: {line!r}")
 			return
-		self._peerIdentified = True
+		self._setPeerIdentified()
 		typeValue = obj.pop("type", None)
 		try:
 			messageType = RdMessageType(typeValue)

@@ -68,7 +68,6 @@ class RemoteDriver(protocol.RemoteProtocolHandler, driverHandler.Driver):
 
 	def __init__(self, port="auto"):
 		super().__init__()
-		self._connected = False
 		for _portType, _portId, port, _portInfo in self._getTryPorts(port):  # noqa: B020
 			for attr in self._attributesToPreRequestOnInit:
 				self._attributeValueProcessor.setAttributeRequestPending(attr)
@@ -81,8 +80,7 @@ class RemoteDriver(protocol.RemoteProtocolHandler, driverHandler.Driver):
 			except OSError:
 				log.debugWarning("", exc_info=True)
 				continue
-			# Wait for XON from RdPipe and for the peer to identify itself.
-			if self._safeWait(lambda: self._connected and self._peerIdentified, self.timeout * 3):
+			if self._safeWait(lambda: self._peerIdentified, self.timeout * 3):
 				break
 			self._dev.close()
 		else:
@@ -120,13 +118,14 @@ class RemoteDriver(protocol.RemoteProtocolHandler, driverHandler.Driver):
 	def _handleRemoteDisconnect(self):
 		return
 
+	def _handlePeerIdentified(self):
+		self._connectTick = inputTime.getTickCount()
+		self.pushProtocolVersion()
+
 	def _onReceive(self, message: bytes):
 		if len(message) == 1:
 			command = message[0]
 			if command == protocol.MSG_XON:
-				self._connected = True
-				self._connectTick = inputTime.getTickCount()
-				self.pushProtocolVersion()
 				return
 			elif command == protocol.MSG_XOFF:
 				log.debugWarning("MSG_XOFF message received, connection closed")
