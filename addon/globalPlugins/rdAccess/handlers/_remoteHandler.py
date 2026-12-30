@@ -77,9 +77,7 @@ class RemoteHandler[DriverT: Driver](protocol.RemoteProtocolHandler[namedPipe.Na
 	def _onConnected(self, connected: bool = True):
 		if connected:
 			if self._dev.isMessagePipe:
-				# Tell an RDAccess 2.x server that the client is connected.
-				with self._sendLock:
-					self._dev.write(bytes((protocol.MSG_XON,)))
+				self._sendBytes(bytes((protocol.MSG_XON,)))
 			self.pushProtocolVersion()
 			self._handleDriverChanged(self._driver)
 		wx.CallAfter(self._handleNotifications, connected)
