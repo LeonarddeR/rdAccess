@@ -165,12 +165,16 @@ class TestLegacyAttributeFrames(unittest.TestCase):
 		self.assertEqual(self.handler._dev.writes, [])
 
 
-class LegacyPeerRecorder(ConversingHandler):
-	"""Counts calls of the legacy-only peer hook."""
+class PeerRecorder(ConversingHandler):
+	"""Records calls of the peer hooks."""
 
 	def __init__(self):
 		self.legacyOnlyPeerCalls = 0
+		self.speakSequencesAtIdentification: list[list] = []
 		super().__init__()
+
+	def _handlePeerIdentified(self):
+		self.speakSequencesAtIdentification.append(self.speak_sequences[:])
 
 	def _handleLegacyOnlyPeer(self):
 		self.legacyOnlyPeerCalls += 1
@@ -178,7 +182,7 @@ class LegacyPeerRecorder(ConversingHandler):
 
 class TestPeerIdentification(unittest.TestCase):
 	def setUp(self):
-		self.handler = LegacyPeerRecorder()
+		self.handler = PeerRecorder()
 		self.addCleanup(self.handler.terminate)
 
 	def test_legacy_protocol_version_push_identifies_peer(self):
@@ -192,15 +196,36 @@ class TestPeerIdentification(unittest.TestCase):
 	def test_legacy_attribute_request_does_not_identify_peer(self):
 		self.handler._onReceive(LEGACY_LANGUAGE_REQUEST)
 		self.assertFalse(self.handler._peerIdentified)
+		self.assertEqual(self.handler.speakSequencesAtIdentification, [])
 
 	def test_legacy_speak_frame_does_not_identify_peer(self):
 		self.handler._onReceive(LEGACY_SPEAK_FRAME)
 		self.assertFalse(self.handler._peerIdentified)
+		self.assertEqual(self.handler.speakSequencesAtIdentification, [])
+
+	def test_legacy_protocol_version_push_calls_hook_once(self):
+		self.handler._onReceive(LEGACY_PROTOCOL_VERSION_PUSH)
+		self.handler._onReceive(LEGACY_PROTOCOL_VERSION_PUSH)
+		self.assertEqual(len(self.handler.speakSequencesAtIdentification), 1)
+
+	def test_json_line_calls_hook_once(self):
+		self.handler._onReceive(speakLine(["first"]))
+		self.handler._onReceive(speakLine(["second"]))
+		self.assertEqual(len(self.handler.speakSequencesAtIdentification), 1)
+
+	def test_json_line_after_legacy_protocol_version_push_does_not_call_hook_again(self):
+		self.handler._onReceive(LEGACY_PROTOCOL_VERSION_PUSH + speakLine(["json"]))
+		self.assertEqual(len(self.handler.speakSequencesAtIdentification), 1)
+
+	def test_hook_runs_before_first_json_line_is_dispatched(self):
+		self.handler._onReceive(speakLine(["json"]))
+		self.assertEqual(self.handler.speakSequencesAtIdentification, [[]])
+		self.assertEqual(self.handler.speak_sequences, [["json"]])
 
 
 class TestLegacyOnlyPeerDetection(unittest.TestCase):
 	def setUp(self):
-		self.handler = LegacyPeerRecorder()
+		self.handler = PeerRecorder()
 		self.addCleanup(self.handler.terminate)
 
 	def test_legacy_speak_frame_on_fresh_handler_calls_hook_once(self):

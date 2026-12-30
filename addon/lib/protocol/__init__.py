@@ -521,7 +521,7 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 				self._handleMessage(RdMessageType.ATTRIBUTE_REQUEST, {"attribute": attribute})
 				return
 			if attribute == GenericAttribute.PROTOCOL_VERSION:
-				self._peerIdentified = True
+				self._setPeerIdentified()
 				return
 		if not self._peerIdentified:
 			self._legacyOnlyPeer = True
@@ -531,6 +531,14 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 			self.sendMessage(RdMessageType.ATTRIBUTE_REQUEST, attribute=attribute)
 		else:
 			log.debug(f"Dropping legacy frame with command {command!r} on {self!r}")
+
+	def _setPeerIdentified(self):
+		if not self._peerIdentified:
+			self._handlePeerIdentified()
+			self._peerIdentified = True
+
+	def _handlePeerIdentified(self):
+		"""Called once when the peer identifies itself, before its message is dispatched."""
 
 	def _handleLegacyOnlyPeer(self):
 		"""Called once when the peer turns out to speak only the legacy protocol."""
@@ -545,7 +553,7 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 		if not isinstance(obj, dict):
 			log.error(f"Incoming JSON line is not an object: {line!r}")
 			return
-		self._peerIdentified = True
+		self._setPeerIdentified()
 		typeValue = obj.pop("type", None)
 		try:
 			messageType = RdMessageType(typeValue)
@@ -580,7 +588,7 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 	_incoming_protocolVersion = AttributeReceiver(GenericAttribute.PROTOCOL_VERSION)
 
 	def pushProtocolVersion(self):
-		"""Send our protocol version to the peer; call once when a connection is established."""
+		"""Send our protocol version to the peer."""
 		self.sendMessage(
 			RdMessageType.PROTOCOL_VERSION,
 			version=PROTOCOL_VERSION,
@@ -592,7 +600,9 @@ class RemoteProtocolHandler[IoTypeT: IoBase](AutoPropertyObject):
 		raise NotImplementedError
 
 	def sendMessage(self, messageType: RdMessageType, **payload: Any):
-		data = self._serializer.serialize(type=messageType, **payload)
+		self._sendBytes(self._serializer.serialize(type=messageType, **payload))
+
+	def _sendBytes(self, data: bytes):
 		# IoBase.write reuses a single OVERLAPPED structure per device and byte-mode
 		# channels give no message atomicity, so writes from concurrent threads
 		# (main thread, IO thread, braille background thread) must be serialized.

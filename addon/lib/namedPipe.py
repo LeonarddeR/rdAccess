@@ -77,6 +77,7 @@ def getRdPipeNamedPipes() -> Iterator[str]:
 
 class PipeMode(IntFlag):
 	READMODE_BYTE = 0x00000000
+	TYPE_MESSAGE = 0x00000004
 	REJECT_REMOTE_CLIENTS = 0x00000008
 
 
@@ -103,6 +104,8 @@ class NamedPipeClient(OverlappedIoBase):
 	None when the pipe server process was started by the shell.
 	"""
 	pipeMode: PipeMode
+	isMessagePipe: bool
+	"""Whether the pipe keeps each write as one message."""
 	pipeName: str
 
 	def __init__(
@@ -138,6 +141,10 @@ class NamedPipeClient(OverlappedIoBase):
 			if parentProcessId == getShellProcessId():
 				parentProcessId = None
 			self.pipeParentProcessId = parentProcessId
+			pipeFlags = DWORD()
+			if not windll.kernel32.GetNamedPipeInfo(HANDLE(fileHandle), byref(pipeFlags), None, None, None):
+				raise WinError()
+			self.isMessagePipe = bool(pipeFlags.value & PipeMode.TYPE_MESSAGE)
 		except Exception:
 			winKernel.closeHandle(fileHandle)
 			raise

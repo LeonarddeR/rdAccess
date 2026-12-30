@@ -76,6 +76,8 @@ class RemoteHandler[DriverT: Driver](protocol.RemoteProtocolHandler[namedPipe.Na
 
 	def _onConnected(self, connected: bool = True):
 		if connected:
+			if self._dev.isMessagePipe:
+				self._sendBytes(bytes((protocol.MSG_XON,)))
 			self.pushProtocolVersion()
 			self._handleDriverChanged(self._driver)
 		wx.CallAfter(self._handleNotifications, connected)
